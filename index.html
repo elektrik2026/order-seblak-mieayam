@@ -18,11 +18,23 @@
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: var(--seblak-cream);
-      background-image: radial-gradient(#ff7a0018 1.5px, transparent 1.5px);
+      background-image: radial-gradient(color-mix(in srgb, var(--seblak-orange) 14%, transparent) 1.5px, transparent 1.5px);
       background-size: 24px 24px;
     }
     h1, h2, h3, .font-display {
       font-family: 'Fredoka', sans-serif;
+    }
+    .theme-header {
+      background-image: linear-gradient(to right, var(--seblak-red), var(--seblak-orange), var(--seblak-yellow));
+    }
+    .theme-cta {
+      background-image: linear-gradient(to right, var(--seblak-red), var(--seblak-orange));
+    }
+    .theme-banner {
+      background-image: linear-gradient(to bottom right, var(--seblak-red), var(--seblak-orange), var(--seblak-yellow));
+    }
+    .theme-accent-text {
+      color: var(--seblak-red);
     }
     .menu-img-frame {
       aspect-ratio: 4 / 3;
@@ -70,7 +82,7 @@
 <body class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#FF2E00] via-[#FF5E00] to-[#FF9900] text-white shadow-lg">
+  <header class="sticky top-0 z-40 theme-header text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-12 h-12 rounded-2xl bg-white p-1 shadow-md flex items-center justify-center overflow-hidden shrink-0 border-2 border-yellow-300">
@@ -83,7 +95,7 @@
       </div>
 
       <nav class="flex items-center gap-1.5 bg-black/20 p-1.5 rounded-2xl backdrop-blur-sm">
-        <button onclick="switchRole('pelanggan')" id="tab-pelanggan" class="role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 bg-white text-[#FF2E00] shadow">
+        <button onclick="switchRole('pelanggan')" id="tab-pelanggan" class="role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 bg-white theme-accent-text shadow">
           <i class="fa-solid fa-bowl-food"></i> Pelanggan
         </button>
         <button onclick="switchRole('kasir')" id="tab-kasir" class="role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 text-white hover:bg-white/15">
@@ -120,7 +132,7 @@
     <section id="view-pelanggan" class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl shadow-sm border border-orange-100">
         <div class="flex flex-wrap gap-2" id="categoryFilterBar">
-          <button onclick="filterMenuCategory('Semua')" class="cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white shadow">Semua Menu</button>
+          <button onclick="filterMenuCategory('Semua')" class="cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold theme-cta text-white shadow">Semua Menu</button>
           <button onclick="filterMenuCategory('Seblak')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🔥 Seblak</button>
           <button onclick="filterMenuCategory('Mie Ayam')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🍜 Mie Ayam</button>
           <button onclick="filterMenuCategory('Minuman')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🥤 Minuman</button>
@@ -135,7 +147,7 @@
 
         <div class="bg-white rounded-3xl shadow-xl border-2 border-orange-200 p-5 sticky top-24 space-y-4">
           <div class="flex items-center justify-between border-b border-orange-100 pb-3">
-            <h2 class="text-xl font-bold text-[#FF2E00] flex items-center gap-2">
+            <h2 class="text-xl font-bold theme-accent-text flex items-center gap-2">
               <i class="fa-solid fa-basket-shopping"></i> Keranjang Pesanan
             </h2>
             <span id="cartCountBadge" class="bg-orange-100 text-orange-700 text-xs font-extrabold px-2.5 py-1 rounded-full">0 Item</span>
@@ -186,10 +198,10 @@
 
             <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-2xl flex items-center justify-between border border-orange-200">
               <span class="text-sm font-bold text-slate-700">Total Pembayaran</span>
-              <span id="cartTotalAmount" class="text-xl font-extrabold text-[#FF2E00]">Rp 0</span>
+              <span id="cartTotalAmount" class="text-xl font-extrabold theme-accent-text">Rp 0</span>
             </div>
 
-            <button onclick="submitCustomerOrder()" id="btnSubmitOrder" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] hover:from-[#e02800] hover:to-[#e66e00] text-white font-extrabold text-base shadow-lg shadow-orange-500/30 transition transform active:scale-98 flex items-center justify-center gap-2">
+            <button onclick="submitCustomerOrder()" id="btnSubmitOrder" class="w-full py-3.5 rounded-2xl theme-cta text-white font-extrabold text-base shadow-lg shadow-orange-500/30 transition transform active:scale-98 flex items-center justify-center gap-2">
               <i class="fa-solid fa-paper-plane"></i> Kirim Pesanan Sekarang
             </button>
           </div>
@@ -204,9 +216,12 @@
           <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span> Dashboard Kasir & Dapur
           </h2>
-          <p class="text-xs text-slate-500">Auto-refresh pesanan setiap 10 detik. Pastikan suara aktif untuk notifikasi pesanan masuk.</p>
+          <p class="text-xs text-slate-500">Auto-refresh pesanan setiap 10 detik. Gunakan tombol Manual (Walk-in) untuk input pesanan langsung di kasir.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openWalkInModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold theme-cta text-white shadow flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Manual (Walk-in)
+          </button>
           <button onclick="toggleAudioMonitor()" id="btnAudioToggle" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow flex items-center gap-2">
             <i class="fa-solid fa-volume-high"></i> Suara Notifikasi: AKTIF
           </button>
@@ -222,13 +237,13 @@
         </div>
       </div>
 
-      <div class="bg-gradient-to-br from-[#FF2E00] via-[#FF5E00] to-[#FF9900] rounded-3xl p-6 text-white shadow-xl space-y-4">
+      <div class="theme-banner rounded-3xl p-6 text-white shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="text-lg font-bold flex items-center gap-2">
             <i class="fa-solid fa-chart-line"></i> Ringkasan Pendapatan
           </h3>
           <div class="flex flex-wrap items-center gap-2 bg-black/20 p-1.5 rounded-xl">
-            <button onclick="setRevenueFilter('harian')" id="rev-btn-harian" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#FF2E00]">Harian</button>
+            <button onclick="setRevenueFilter('harian')" id="rev-btn-harian" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white theme-accent-text">Harian</button>
             <button onclick="setRevenueFilter('bulanan')" id="rev-btn-bulanan" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10">Bulanan</button>
             <button onclick="setRevenueFilter('tahunan')" id="rev-btn-tahunan" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10">Tahunan</button>
             <input type="date" id="revDatePicker" onchange="renderKasirDashboard()" class="px-2 py-1 rounded-lg text-xs text-slate-800 font-bold">
@@ -255,7 +270,7 @@
         <div class="lg:col-span-2 space-y-6">
           <div class="space-y-3">
             <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-bell text-[#FF2E00]"></i> Pesanan Masuk / Aktif
+              <i class="fa-solid fa-bell theme-accent-text"></i> Pesanan Masuk / Aktif
               <span id="kasirActiveCountLabel" class="text-xs font-extrabold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">0</span>
             </h3>
             <div id="kasirActiveOrdersList" class="space-y-4"></div>
@@ -283,12 +298,17 @@
     <section id="view-admin" class="hidden space-y-6">
       <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-[#FF2E00]">Panel Kontrol Admin & Kustomisasi</h2>
-          <p class="text-xs text-slate-500">Atur identitas usaha, logo, password akses, teks suara notifikasi, serta kelola katalog menu.</p>
+          <h2 class="text-2xl font-bold theme-accent-text">Panel Kontrol Admin & Kustomisasi</h2>
+          <p class="text-xs text-slate-500">Atur identitas usaha, logo, custom tema warna, password akses, teks suara notifikasi, serta kelola katalog menu.</p>
         </div>
-        <button onclick="logoutRole()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-100 text-red-600 hover:bg-red-200">
-          <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openThemeModal()" class="px-4 py-2 rounded-xl text-xs font-bold theme-cta text-white shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-palette"></i> Custom Tema
+          </button>
+          <button onclick="logoutRole()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-100 text-red-600 hover:bg-red-200">
+            <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -360,7 +380,7 @@
             </div>
           </div>
 
-          <button onclick="saveAdminSettings()" id="btnSaveSettings" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white font-bold text-sm shadow-lg">
+          <button onclick="saveAdminSettings()" id="btnSaveSettings" class="w-full py-3 rounded-2xl theme-cta text-white font-bold text-sm shadow-lg">
             <i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan
           </button>
         </div>
@@ -368,7 +388,7 @@
         <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-md border border-orange-100 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-[#FF2E00]"></i> Manajemen Katalog Menu
+              <i class="fa-solid fa-utensils theme-accent-text"></i> Manajemen Katalog Menu
             </h3>
             <button onclick="openMenuFormModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow flex items-center gap-1.5">
               <i class="fa-solid fa-plus"></i> Tambah Menu Baru
@@ -382,11 +402,147 @@
 
   </main>
 
-  <!-- MODALS -->
+  <!-- MODAL MANUAL WALK-IN (KASIR) -->
+  <div id="walkInModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="text-xl font-bold theme-accent-text flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Pesanan Manual (Walk-in)
+          </h3>
+          <p class="text-xs text-slate-500">Input pesanan pelanggan yang menyebutkan menu & jumlah langsung di kasir.</p>
+        </div>
+        <button onclick="closeModal('walkInModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pelanggan</label>
+          <input type="text" id="walkInName" placeholder="Walk-in / Nama" value="Walk-in" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Meja / Tipe</label>
+          <select id="walkInTable" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50">
+            <option value="Walk-in (Kasir)">Walk-in (Kasir)</option>
+            <option value="Meja 01">Meja 01</option>
+            <option value="Meja 02">Meja 02</option>
+            <option value="Meja 03">Meja 03</option>
+            <option value="Meja 04">Meja 04</option>
+            <option value="Meja 05">Meja 05</option>
+            <option value="Take away (bawa pulang)">Take away (bawa pulang)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">No. HP (Opsional)</label>
+          <input type="tel" id="walkInPhone" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran</label>
+          <select id="walkInPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Status Pembayaran</label>
+          <select id="walkInPaidStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-emerald-50/50">
+            <option value="Sudah Bayar">Sudah Bayar</option>
+            <option value="Belum Bayar">Belum Bayar</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-700">Pilih Menu & Jumlah</label>
+          <input type="text" id="walkInSearch" oninput="renderWalkInMenuList()" placeholder="Cari menu..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48">
+        </div>
+        <div id="walkInMenuList" class="max-h-60 overflow-y-auto space-y-2 pr-1 border border-orange-100 rounded-2xl p-2.5 bg-orange-50/30"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Catatan (Level Pedas / Request)</label>
+        <input type="text" id="walkInNotes" placeholder="Contoh: Level 2, kuah dipisah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+      </div>
+
+      <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3.5 rounded-2xl flex items-center justify-between border border-orange-200">
+        <div>
+          <span class="text-xs font-bold text-slate-500 block">Ringkasan</span>
+          <span id="walkInSummaryText" class="text-sm font-bold text-slate-800">0 Item dipilih</span>
+        </div>
+        <span id="walkInTotalAmount" class="text-xl font-extrabold theme-accent-text">Rp 0</span>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="closeModal('walkInModal')" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+        <button onclick="submitWalkInOrder()" id="btnSubmitWalkIn" class="flex-1 py-3 rounded-2xl theme-cta text-white font-bold text-sm shadow-lg">
+          <i class="fa-solid fa-check-circle"></i> Simpan Pesanan Walk-in
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CUSTOM TEMA (ADMIN) -->
+  <div id="themeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border-2 border-orange-300 space-y-5 my-8">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="text-xl font-bold theme-accent-text flex items-center gap-2">
+            <i class="fa-solid fa-palette"></i> Custom Tema Aplikasi
+          </h3>
+          <p class="text-xs text-slate-500">Pilih preset siap pakai atau atur warna sendiri secara bebas.</p>
+        </div>
+        <button onclick="closeModal('themeModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">Preset Tema Cepat</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="themePresetsGrid"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Warna Utama (Merah / Brand)</label>
+          <input type="color" id="themePrimaryInput" oninput="previewCustomThemeFromInputs()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200 bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Warna Sekunder (Oranye)</label>
+          <input type="color" id="themeSecondaryInput" oninput="previewCustomThemeFromInputs()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200 bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Warna Aksen (Kuning / Highlight)</label>
+          <input type="color" id="themeAccentInput" oninput="previewCustomThemeFromInputs()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200 bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Latar Belakang Halaman</label>
+          <input type="color" id="themeBgInput" oninput="previewCustomThemeFromInputs()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200 bg-white">
+        </div>
+      </div>
+
+      <div id="themePreviewBox" class="rounded-2xl p-4 text-white shadow-md flex items-center justify-between theme-banner">
+        <div>
+          <p class="text-xs uppercase font-bold text-white/80">Pratinjau Tema</p>
+          <p class="font-bold text-base">Seblak & Mie Ayam Juara</p>
+        </div>
+        <span class="px-3 py-1 rounded-xl bg-white text-slate-900 text-xs font-extrabold">Tombol Contoh</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="resetThemeToDefault()" class="px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">
+          Reset Default
+        </button>
+        <button onclick="saveCustomTheme()" class="flex-1 py-2.5 rounded-2xl theme-cta text-white font-bold text-sm shadow-lg">
+          <i class="fa-solid fa-check"></i> Terapkan & Simpan Tema
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS LAIN -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4">
       <div class="text-center">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-100 text-[#FF2E00] flex items-center justify-center text-2xl mb-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-100 theme-accent-text flex items-center justify-center text-2xl mb-2">
           <i class="fa-solid fa-lock"></i>
         </div>
         <h3 id="loginModalTitle" class="text-xl font-bold text-slate-800">Login Akses</h3>
@@ -395,7 +551,7 @@
       <input type="password" id="loginPasswordInput" onkeydown="if(event.key==='Enter') submitLogin()" placeholder="Masukkan password..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-bold tracking-widest focus:outline-none focus:border-orange-500">
       <div class="flex gap-2">
         <button onclick="closeModal('loginModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
-        <button onclick="submitLogin()" class="flex-1 py-2.5 rounded-xl bg-[#FF2E00] text-white font-bold text-sm shadow">Masuk</button>
+        <button onclick="submitLogin()" class="flex-1 py-2.5 rounded-xl theme-cta text-white font-bold text-sm shadow">Masuk</button>
       </div>
     </div>
   </div>
@@ -403,7 +559,7 @@
   <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4 my-8">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 id="menuModalTitle" class="text-xl font-bold text-[#FF2E00]">Tambah Menu Baru</h3>
+        <h3 id="menuModalTitle" class="text-xl font-bold theme-accent-text">Tambah Menu Baru</h3>
         <button onclick="closeModal('menuFormModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
       <input type="hidden" id="editMenuId">
@@ -441,7 +597,7 @@
         <input type="file" accept="image/*" onchange="handleImageUpload(event, 'menu')" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#FF2E00] file:text-white file:font-bold cursor-pointer">
         <input type="text" id="menuImgUrlInput" placeholder="Atau tempel URL gambar langsung..." onchange="document.getElementById('menuImgPreview').src=this.value" class="w-full px-3 py-1.5 rounded-lg border border-orange-200 text-xs bg-white">
       </div>
-      <button onclick="saveMenuItem()" id="btnSaveMenu" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white font-bold text-sm shadow-lg">
+      <button onclick="saveMenuItem()" id="btnSaveMenu" class="w-full py-3 rounded-2xl theme-cta text-white font-bold text-sm shadow-lg">
         <i class="fa-solid fa-check"></i> Simpan Menu
       </button>
     </div>
@@ -462,7 +618,7 @@
       <div id="receiptPrintArea" class="bg-white p-4 border border-dashed border-slate-300 rounded-xl font-mono text-xs text-slate-900 space-y-2"></div>
       <div class="flex gap-2">
         <button onclick="closeModal('receiptModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-bold text-sm">Tutup</button>
-        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-[#FF2E00] text-white font-bold text-sm shadow">
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl theme-cta text-white font-bold text-sm shadow">
           <i class="fa-solid fa-print"></i> Cetak Struk
         </button>
       </div>
@@ -471,7 +627,7 @@
 
   <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4">
-      <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-cloud-arrow-up text-[#FF2E00]"></i> Koneksi Google Apps Script</h3>
+      <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-cloud-arrow-up theme-accent-text"></i> Koneksi Google Apps Script</h3>
       <p class="text-xs text-slate-600 leading-relaxed">
         Tempelkan <b>URL Web App Google Apps Script</b> (berakhiran <code>/exec</code>) agar seluruh menu, pesanan, pengaturan, dan foto tersinkronisasi ke Google Spreadsheet & Google Drive.
       </p>
@@ -486,6 +642,23 @@
   <script>
     const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx9pwW09pWUSEPXvgosrBfb2aNuFh1RWoBWBebY9lzz6jq7KZAJGrUTqPgeGCk-rFc0XQ/exec";
     let GAS_URL = localStorage.getItem("seblak_gas_url") || DEFAULT_GAS_WEBAPP_URL;
+
+    const DEFAULT_THEME = {
+      name: "Juara Pedas",
+      primary: "#FF2E00",
+      secondary: "#FF7A00",
+      accent: "#FFC700",
+      bg: "#FFF8F0"
+    };
+
+    const THEME_PRESETS = [
+      { name: "Juara Pedas", primary: "#FF2E00", secondary: "#FF7A00", accent: "#FFC700", bg: "#FFF8F0" },
+      { name: "Matcha Segar", primary: "#0F766E", secondary: "#10B981", accent: "#A7F3D0", bg: "#F0FDF4" },
+      { name: "Biru Samudra", primary: "#1D4ED8", secondary: "#0284C7", accent: "#7DD3FC", bg: "#F0F9FF" },
+      { name: "Ungu Berry", primary: "#7E22CE", secondary: "#DB2777", accent: "#F5D0FE", bg: "#FDF4FF" },
+      { name: "Kopi Hangat", primary: "#78350F", secondary: "#B45309", accent: "#FDE68A", bg: "#FFFBEB" },
+      { name: "Merah Marun", primary: "#991B1B", secondary: "#DC2626", accent: "#FECACA", bg: "#FEF2F2" }
+    ];
 
     let appState = {
       settings: {
@@ -507,12 +680,14 @@
         { id: "MN-001", nama: "Seblak Komplit Spesial", kategori: "Seblak", harga: 18000, deskripsi: "Kerupuk, makaroni, sosis, bakso, ceker, telur, sayur segar kuah kencur pedas.", gambar: "https://images.unsplash.com/photo-1626804475297-41608ea09aeb?w=800&q=85", tersedia: true },
         { id: "MN-002", nama: "Seblak Tulang & Ceker Mercon", kategori: "Seblak", harga: 20000, deskripsi: "Tulang rangu empuk + ceker ayam lembut dengan kuah pedas level dewa.", gambar: "https://images.unsplash.com/photo-1555126634-323283e090fa?w=800&q=85", tersedia: true },
         { id: "MN-003", nama: "Mie Ayam Bakso Urat", kategori: "Mie Ayam", harga: 17000, deskripsi: "Mie kenyal homemade, ayam kecap manis gurih, sawi hijau, dan bakso urat.", gambar: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=85", tersedia: true },
-        { id: "MN-004", nama: "Mie Ayam Pangsit Goreng", kategori: "Mie Ayam", harga: 16000, deskripsi: "Mie ayam spesial lengkap dengan pangsit goreng renyah dan kuah kaldu terpisah.", gambar: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=800&q=85", tersedia: true },
+        { id: "MN-004", nama: "Mie Ayam Pangsit Goreng", kategori: "Mie Ayam", harga: 16000, deskripsi: "Mie ayam spesial lengkap dengan pangsit goreng renyah dan kuah kaldu terpisah.", gambar: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=850", tersedia: true },
         { id: "MN-005", nama: "Es Teh Manis Jumbo", kategori: "Minuman", harga: 5000, deskripsi: "Teh melati wangi segar dengan es batu kristal ukuran jumbo.", gambar: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&q=85", tersedia: true },
         { id: "MN-006", nama: "Es Jeruk Peras Segar", kategori: "Minuman", harga: 7000, deskripsi: "Perasan jeruk murni menyegarkan penetral rasa pedas seblak.", gambar: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=800&q=85", tersedia: true }
       ],
       orders: [],
       cart: [],
+      walkInCart: {},
+      theme: loadSavedTheme(),
       selectedCategory: "Semua",
       revenueFilter: "harian",
       authenticatedRole: null,
@@ -524,6 +699,90 @@
     let orderTrackerInterval = null;
     let audioCtx = null;
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function loadSavedTheme() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("seblak_custom_theme") || "null");
+        return saved ? { ...DEFAULT_THEME, ...saved } : { ...DEFAULT_THEME };
+      } catch (e) {
+        return { ...DEFAULT_THEME };
+      }
+    }
+
+    function applyThemeVariables(theme) {
+      const t = { ...DEFAULT_THEME, ...(theme || {}) };
+      const root = document.documentElement;
+      root.style.setProperty("--seblak-red", t.primary);
+      root.style.setProperty("--seblak-orange", t.secondary);
+      root.style.setProperty("--seblak-yellow", t.accent);
+      root.style.setProperty("--seblak-cream", t.bg);
+    }
+
+    function openThemeModal() {
+      const t = appState.theme || DEFAULT_THEME;
+      document.getElementById("themePrimaryInput").value = t.primary;
+      document.getElementById("themeSecondaryInput").value = t.secondary;
+      document.getElementById("themeAccentInput").value = t.accent;
+      document.getElementById("themeBgInput").value = t.bg;
+
+      document.getElementById("themePresetsGrid").innerHTML = THEME_PRESETS.map(p => `
+        <button type="button" onclick='selectThemePreset(${JSON.stringify(p)})' class="p-2.5 rounded-2xl border border-slate-200 hover:border-slate-400 text-left bg-white transition flex items-center gap-2">
+          <span class="flex -space-x-1 shrink-0">
+            <span class="w-4 h-4 rounded-full border border-white" style="background:${p.primary}"></span>
+            <span class="w-4 h-4 rounded-full border border-white" style="background:${p.secondary}"></span>
+          </span>
+          <span class="text-xs font-bold text-slate-700 truncate">${p.name}</span>
+        </button>
+      `).join("");
+
+      previewCustomThemeFromInputs();
+      document.getElementById("themeModal").classList.remove("hidden");
+    }
+
+    function selectThemePreset(preset) {
+      document.getElementById("themePrimaryInput").value = preset.primary;
+      document.getElementById("themeSecondaryInput").value = preset.secondary;
+      document.getElementById("themeAccentInput").value = preset.accent;
+      document.getElementById("themeBgInput").value = preset.bg;
+      previewCustomThemeFromInputs();
+    }
+
+    function previewCustomThemeFromInputs() {
+      const draft = {
+        primary: document.getElementById("themePrimaryInput").value,
+        secondary: document.getElementById("themeSecondaryInput").value,
+        accent: document.getElementById("themeAccentInput").value,
+        bg: document.getElementById("themeBgInput").value
+      };
+      applyThemeVariables(draft);
+    }
+
+    function resetThemeToDefault() {
+      appState.theme = { ...DEFAULT_THEME };
+      localStorage.setItem("seblak_custom_theme", JSON.stringify(appState.theme));
+      applyThemeVariables(appState.theme);
+      openThemeModal();
+    }
+
+    async function saveCustomTheme() {
+      appState.theme = {
+        primary: document.getElementById("themePrimaryInput").value,
+        secondary: document.getElementById("themeSecondaryInput").value,
+        accent: document.getElementById("themeAccentInput").value,
+        bg: document.getElementById("themeBgInput").value
+      };
+      localStorage.setItem("seblak_custom_theme", JSON.stringify(appState.theme));
+      applyThemeVariables(appState.theme);
+
+      if (GAS_URL) {
+        try {
+          await apiCall("saveSettings", { theme_json: JSON.stringify(appState.theme) });
+        } catch (e) {
+          console.warn("Tema tersimpan lokal, gagal sync ke GAS:", e);
+        }
+      }
+      closeModal("themeModal");
+    }
 
     function getAudioContext() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -567,6 +826,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      applyThemeVariables(appState.theme);
       document.getElementById("revDatePicker").value = normalizeDateKey(new Date());
 
       if (!GAS_URL) {
@@ -626,6 +886,7 @@
     }
 
     function renderAll() {
+      applyThemeVariables(appState.theme);
       applyStoreBranding();
       renderCustomerMenu();
       renderCart();
@@ -649,22 +910,15 @@
       const isEwallet = upper.includes("DANA") || upper.includes("GOPAY") || upper.includes("OVO") || upper.includes("SHOPEEPAY") || upper.includes("E-WALLET") || upper.includes("EWALLET");
 
       if (isCash) {
-        if (info) {
-          info.textContent = "";
-          info.classList.add("hidden");
-        }
+        if (info) { info.textContent = ""; info.classList.add("hidden"); }
         if (qrisBox) qrisBox.classList.add("hidden");
         return;
       }
 
       let detailText = "";
-      if (isBank) {
-        detailText = String(s.payment_bank_detail || s.payment_detail || "").trim();
-      } else if (isEwallet) {
-        detailText = String(s.payment_ewallet_detail || s.payment_detail || "").trim();
-      } else if (!isQris) {
-        detailText = String(s.payment_detail || "").trim();
-      }
+      if (isBank) detailText = String(s.payment_bank_detail || s.payment_detail || "").trim();
+      else if (isEwallet) detailText = String(s.payment_ewallet_detail || s.payment_detail || "").trim();
+      else if (!isQris) detailText = String(s.payment_detail || "").trim();
 
       if (info) {
         info.textContent = detailText;
@@ -693,14 +947,10 @@
       const prevPayment = paySelect ? paySelect.value : "";
       const methods = (s.payment_methods || "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay").split(",").map(m => m.trim()).filter(Boolean);
       const currentOptions = Array.from(paySelect.options).map(o => o.value);
-      const optionsChanged = JSON.stringify(currentOptions) !== JSON.stringify(methods);
-
-      if (optionsChanged) {
+      if (JSON.stringify(currentOptions) !== JSON.stringify(methods)) {
         paySelect.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
       }
-      if (prevPayment && methods.includes(prevPayment)) {
-        paySelect.value = prevPayment;
-      }
+      if (prevPayment && methods.includes(prevPayment)) paySelect.value = prevPayment;
       updateCustomerPaymentUI();
 
       const pendingCount = appState.orders.filter(o => o.status === "Menunggu Konfirmasi" || o.status === "Sedang Dimasak").length;
@@ -714,14 +964,8 @@
     }
 
     function switchRole(role) {
-      if (role === "pelanggan") {
-        activateRoleView("pelanggan");
-        return;
-      }
-      if (appState.authenticatedRole === role || appState.authenticatedRole === "admin") {
-        activateRoleView(role);
-        return;
-      }
+      if (role === "pelanggan") return activateRoleView("pelanggan");
+      if (appState.authenticatedRole === role || appState.authenticatedRole === "admin") return activateRoleView(role);
       appState.pendingTargetRole = role;
       document.getElementById("loginModalTitle").textContent = role === "kasir" ? "Login Kasir" : "Login Admin";
       document.getElementById("loginPasswordInput").value = "";
@@ -763,7 +1007,7 @@
         document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
         const btn = document.getElementById(`tab-${r}`);
         if (r === role) {
-          btn.className = "role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 bg-white text-[#FF2E00] shadow";
+          btn.className = "role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 bg-white theme-accent-text shadow";
         } else {
           btn.className = "role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 text-white hover:bg-white/15";
         }
@@ -779,7 +1023,7 @@
       appState.selectedCategory = cat;
       document.querySelectorAll(".cat-btn").forEach(btn => {
         if (btn.textContent.includes(cat) || (cat === "Semua" && btn.textContent.includes("Semua"))) {
-          btn.className = "cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white shadow";
+          btn.className = "cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold theme-cta text-white shadow";
         } else {
           btn.className = "cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100";
         }
@@ -794,17 +1038,13 @@
       const cartItem = appState.cart.find(c => c.id === menu.id);
       const qty = cartItem ? cartItem.qty : 0;
       if (qty <= 0) {
-        return `
-          <button type="button" onclick="addToCart('${menu.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white hover:shadow-lg active:scale-95 transition">
-            <i class="fa-solid fa-plus"></i> Tambah
-          </button>
-        `;
+        return `<button type="button" onclick="addToCart('${menu.id}')" class="px-4 py-2 rounded-xl text-xs font-bold theme-cta text-white hover:shadow-lg active:scale-95 transition"><i class="fa-solid fa-plus"></i> Tambah</button>`;
       }
       return `
         <div class="inline-flex items-center gap-1 bg-orange-50 border border-orange-200 rounded-xl p-1">
-          <button type="button" onclick="updateCartQty('${menu.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-extrabold text-[#FF2E00] active:scale-90">-</button>
+          <button type="button" onclick="updateCartQty('${menu.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-extrabold theme-accent-text active:scale-90">-</button>
           <span class="w-7 text-center text-xs font-extrabold text-slate-800">${qty}</span>
-          <button type="button" onclick="updateCartQty('${menu.id}', 1)" class="w-7 h-7 rounded-lg bg-[#FF2E00] text-white font-extrabold active:scale-90">+</button>
+          <button type="button" onclick="updateCartQty('${menu.id}', 1)" class="w-7 h-7 rounded-lg theme-cta text-white font-extrabold active:scale-90">+</button>
         </div>
       `;
     }
@@ -812,9 +1052,7 @@
     function syncMenuCardAction(menuId) {
       const menu = appState.menus.find(m => m.id === menuId);
       const slot = document.querySelector(`[data-menu-action="${menuId}"]`);
-      if (menu && slot) {
-        slot.innerHTML = renderMenuActionControl(menu);
-      }
+      if (menu && slot) slot.innerHTML = renderMenuActionControl(menu);
     }
 
     function renderCustomerMenu() {
@@ -828,13 +1066,8 @@
           <div>
             <div class="menu-img-frame">
               <img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}" loading="lazy">
-              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">
-                ${m.kategori}
-              </span>
-              ${!m.tersedia ? `
-                <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
-                  <span class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm tracking-wider -rotate-6 border-2 border-white">HABIS</span>
-                </div>` : ''}
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">${m.kategori}</span>
+              ${!m.tersedia ? `<div class="absolute inset-0 bg-black/60 flex items-center justify-center"><span class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm tracking-wider -rotate-6 border-2 border-white">HABIS</span></div>` : ''}
             </div>
             <div class="p-4 space-y-1.5">
               <h3 class="text-lg font-bold text-slate-800 leading-snug">${m.nama}</h3>
@@ -842,7 +1075,7 @@
             </div>
           </div>
           <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2">
-            <span class="text-lg font-extrabold text-[#FF2E00]">${formatRupiah(m.harga)}</span>
+            <span class="text-lg font-extrabold theme-accent-text">${formatRupiah(m.harga)}</span>
             <div data-menu-action="${m.id}">${renderMenuActionControl(m)}</div>
           </div>
         </div>
@@ -853,11 +1086,8 @@
       const menu = appState.menus.find(m => m.id === menuId);
       if (!menu || !menu.tersedia) return;
       const existing = appState.cart.find(c => c.id === menuId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        appState.cart.push({ id: menu.id, nama: menu.nama, harga: menu.harga, qty: 1 });
-      }
+      if (existing) existing.qty += 1;
+      else appState.cart.push({ id: menu.id, nama: menu.nama, harga: menu.harga, qty: 1 });
       syncMenuCardAction(menuId);
       renderCart();
     }
@@ -888,12 +1118,12 @@
         <div class="flex items-center justify-between bg-orange-50/70 p-2.5 rounded-2xl border border-orange-100">
           <div class="pr-2">
             <p class="text-xs font-bold text-slate-800">${item.nama}</p>
-            <p class="text-xs font-semibold text-[#FF2E00]">${formatRupiah(item.harga * item.qty)}</p>
+            <p class="text-xs font-semibold theme-accent-text">${formatRupiah(item.harga * item.qty)}</p>
           </div>
           <div class="flex items-center gap-1.5">
             <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-bold text-orange-600">-</button>
             <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
-            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-[#FF2E00] text-white font-bold">+</button>
+            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg theme-cta text-white font-bold">+</button>
           </div>
         </div>
       `).join("");
@@ -904,18 +1134,14 @@
       const pelanggan = document.getElementById("custName").value.trim();
       const meja = document.getElementById("custTable").value.trim();
       const noHp = document.getElementById("custPhone").value.trim();
-      if (!pelanggan || !meja || !noHp) {
-        return alert("Harap isi Nama, Nomor Meja / Tipe, dan No. HP!");
-      }
+      if (!pelanggan || !meja || !noHp) return alert("Harap isi Nama, Nomor Meja / Tipe, dan No. HP!");
 
       const btn = document.getElementById("btnSubmitOrder");
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim Pesanan...`;
 
       const payload = {
-        pelanggan,
-        meja,
-        noHp,
+        pelanggan, meja, noHp,
         items: [...appState.cart],
         total: appState.cart.reduce((s, c) => s + (c.harga * c.qty), 0),
         metodeBayar: document.getElementById("custPayment").value,
@@ -931,15 +1157,10 @@
       } else {
         const now = new Date();
         const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-        const newOrder = {
-          orderId,
-          timestamp: now.toLocaleString("id-ID"),
-          tanggal: normalizeDateKey(now),
-          ...payload,
-          status: "Menunggu Konfirmasi",
-          statusBayar: "Belum Bayar"
-        };
-        appState.orders.unshift(newOrder);
+        appState.orders.unshift({
+          orderId, timestamp: now.toLocaleString("id-ID"), tanggal: normalizeDateKey(now),
+          ...payload, status: "Menunggu Konfirmasi", statusBayar: "Belum Bayar"
+        });
         localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
         saveMyOrderHistory(orderId);
         renderAll();
@@ -953,6 +1174,120 @@
       btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pesanan Sekarang`;
       window.scrollTo({ top: 0, behavior: "smooth" });
       openOrderTrackerModal();
+    }
+
+    /* MANUAL WALK-IN KASIR */
+    function openWalkInModal() {
+      appState.walkInCart = {};
+      document.getElementById("walkInName").value = "Walk-in";
+      document.getElementById("walkInTable").value = "Walk-in (Kasir)";
+      document.getElementById("walkInPhone").value = "-";
+      document.getElementById("walkInNotes").value = "";
+      document.getElementById("walkInSearch").value = "";
+      document.getElementById("walkInPaidStatus").value = "Sudah Bayar";
+
+      const methods = (appState.settings.payment_methods || "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay")
+        .split(",").map(m => m.trim()).filter(Boolean);
+      const sel = document.getElementById("walkInPayment");
+      sel.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
+
+      renderWalkInMenuList();
+      updateWalkInSummary();
+      document.getElementById("walkInModal").classList.remove("hidden");
+    }
+
+    function renderWalkInMenuList() {
+      const q = (document.getElementById("walkInSearch").value || "").toLowerCase().trim();
+      const list = document.getElementById("walkInMenuList");
+      const items = appState.menus.filter(m => m.nama.toLowerCase().includes(q) || m.kategori.toLowerCase().includes(q));
+
+      list.innerHTML = items.map(m => {
+        const qty = appState.walkInCart[m.id] || 0;
+        return `
+          <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-orange-100 ${!m.tersedia ? 'opacity-50' : ''}">
+            <div class="pr-2">
+              <p class="text-xs font-bold text-slate-800">${m.nama} ${!m.tersedia ? '<span class="text-red-600">(Habis)</span>' : ''}</p>
+              <p class="text-[11px] font-semibold theme-accent-text">${formatRupiah(m.harga)} • ${m.kategori}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" ${!m.tersedia ? 'disabled' : ''} onclick="changeWalkInQty('${m.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-slate-700">-</button>
+              <span class="w-7 text-center text-xs font-extrabold">${qty}</span>
+              <button type="button" ${!m.tersedia ? 'disabled' : ''} onclick="changeWalkInQty('${m.id}', 1)" class="w-7 h-7 rounded-lg theme-cta text-white font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeWalkInQty(menuId, delta) {
+      const next = (appState.walkInCart[menuId] || 0) + delta;
+      if (next <= 0) delete appState.walkInCart[menuId];
+      else appState.walkInCart[menuId] = next;
+      renderWalkInMenuList();
+      updateWalkInSummary();
+    }
+
+    function updateWalkInSummary() {
+      let count = 0;
+      let total = 0;
+      Object.entries(appState.walkInCart).forEach(([id, qty]) => {
+        const menu = appState.menus.find(m => m.id === id);
+        if (menu) {
+          count += qty;
+          total += menu.harga * qty;
+        }
+      });
+      document.getElementById("walkInSummaryText").textContent = `${count} Item dipilih`;
+      document.getElementById("walkInTotalAmount").textContent = formatRupiah(total);
+    }
+
+    async function submitWalkInOrder() {
+      const items = Object.entries(appState.walkInCart).map(([id, qty]) => {
+        const menu = appState.menus.find(m => m.id === id);
+        return menu ? { id: menu.id, nama: menu.nama, harga: menu.harga, qty } : null;
+      }).filter(Boolean);
+
+      if (items.length === 0) return alert("Pilih minimal 1 menu untuk pesanan Walk-in!");
+
+      const btn = document.getElementById("btnSubmitWalkIn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+
+      const pelanggan = document.getElementById("walkInName").value.trim() || "Walk-in";
+      const meja = document.getElementById("walkInTable").value || "Walk-in (Kasir)";
+      const noHp = document.getElementById("walkInPhone").value.trim() || "-";
+      const metodeBayar = document.getElementById("walkInPayment").value;
+      const statusBayar = document.getElementById("walkInPaidStatus").value;
+      const catatan = document.getElementById("walkInNotes").value.trim() || "Walk-in kasir";
+      const total = items.reduce((s, i) => s + (i.harga * i.qty), 0);
+
+      const payload = { pelanggan, meja, noHp, items, total, metodeBayar, catatan };
+
+      if (GAS_URL) {
+        const res = await apiCall("createOrder", payload);
+        if (res && res.status === "success") {
+          appState.knownOrderIds.add(res.orderId);
+          if (statusBayar === "Sudah Bayar") {
+            await apiCall("updatePaymentStatus", { orderId: res.orderId, statusBayar: "Sudah Bayar" });
+          }
+          await apiCall("updateOrderStatus", { orderId: res.orderId, status: "Sedang Dimasak" });
+          await fetchAllData(false);
+        }
+      } else {
+        const now = new Date();
+        const orderId = "WLK-" + Math.floor(100000 + Math.random() * 900000);
+        appState.knownOrderIds.add(orderId);
+        appState.orders.unshift({
+          orderId, timestamp: now.toLocaleString("id-ID"), tanggal: normalizeDateKey(now),
+          ...payload, status: "Sedang Dimasak", statusBayar
+        });
+        localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
+        renderAll();
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> Simpan Pesanan Walk-in`;
+      closeModal("walkInModal");
     }
 
     function saveMyOrderHistory(orderId) {
@@ -975,8 +1310,7 @@
       container.innerHTML = matched.map(o => {
         const statusColor = o.status === "Selesai" ? "bg-emerald-100 text-emerald-700" :
                             o.status === "Sedang Dimasak" ? "bg-amber-100 text-amber-800" :
-                            o.status === "Dibatalkan" ? "bg-slate-200 text-slate-600" :
-                            "bg-red-100 text-red-700";
+                            o.status === "Dibatalkan" ? "bg-slate-200 text-slate-600" : "bg-red-100 text-red-700";
         const isPaid = o.statusBayar === "Sudah Bayar";
         return `
           <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
@@ -988,14 +1322,9 @@
               </div>
             </div>
             <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • HP: ${o.noHp || "-"} • ${o.metodeBayar}</p>
-            <ul class="text-xs text-slate-700 list-disc pl-4">
-              ${o.items.map(i => `<li>${i.nama} x${i.qty}</li>`).join("")}
-            </ul>
+            <ul class="text-xs text-slate-700 list-disc pl-4">${o.items.map(i => `<li>${i.nama} x${i.qty}</li>`).join("")}</ul>
             <p class="text-xs italic text-orange-700">Catatan: ${o.catatan}</p>
-            <div class="pt-1 border-t flex justify-between font-bold text-sm">
-              <span>Total</span>
-              <span class="text-[#FF2E00]">${formatRupiah(o.total)}</span>
-            </div>
+            <div class="pt-1 border-t flex justify-between font-bold text-sm"><span>Total</span><span class="theme-accent-text">${formatRupiah(o.total)}</span></div>
           </div>
         `;
       }).join("");
@@ -1004,13 +1333,10 @@
     function openOrderTrackerModal() {
       renderOrderTrackerList();
       document.getElementById("orderTrackerModal").classList.remove("hidden");
-
       clearInterval(orderTrackerInterval);
       if (GAS_URL) {
         fetchAllData(false);
-        orderTrackerInterval = setInterval(() => {
-          fetchAllData(false);
-        }, 3000);
+        orderTrackerInterval = setInterval(() => fetchAllData(false), 3000);
       }
     }
 
@@ -1018,32 +1344,27 @@
       return new Promise((resolve) => {
         const ctx = getAudioContext();
         if (!ctx) return resolve();
-
         const now = ctx.currentTime;
         const pulses = [
           { start: 0.00, dur: 0.14, f1: 1174.66, f2: 1567.98 },
           { start: 0.20, dur: 0.14, f1: 1174.66, f2: 1567.98 },
           { start: 0.42, dur: 0.36, f1: 1318.51, f2: 1760.00 }
         ];
-
         pulses.forEach(p => {
           [p.f1, p.f2].forEach(freq => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = "triangle";
             osc.frequency.setValueAtTime(freq, now + p.start);
-
             gain.gain.setValueAtTime(0.0001, now + p.start);
             gain.gain.exponentialRampToValueAtTime(0.45, now + p.start + 0.02);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + p.start + p.dur);
-
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now + p.start);
             osc.stop(now + p.start + p.dur + 0.02);
           });
         });
-
         setTimeout(resolve, 920);
       });
     }
@@ -1051,8 +1372,7 @@
     function speakNotificationText() {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const text = appState.settings.notif_voice_text || "Pesanan masuk diterima";
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(appState.settings.notif_voice_text || "Pesanan masuk diterima");
       utterance.lang = "id-ID";
       utterance.rate = 0.95;
       utterance.pitch = 1.1;
@@ -1090,7 +1410,7 @@
       ["harian", "bulanan", "tahunan"].forEach(t => {
         const btn = document.getElementById(`rev-btn-${t}`);
         btn.className = t === type
-          ? "rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#FF2E00]"
+          ? "rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white theme-accent-text"
           : "rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10";
       });
       renderKasirDashboard();
@@ -1104,28 +1424,19 @@
       const isClosed = isDone || isCancelled;
       const isPaid = o.statusBayar === "Sudah Bayar";
 
-      const disableCook = isCooking || isClosed;
-      const disableDone = isClosed;
+      const cardStyle = isNew ? "bg-white border-2 border-[#FF2E00] notif-pulse"
+        : isCooking ? "bg-amber-50/50 border-2 border-amber-400"
+        : "bg-slate-50/90 border border-slate-200 opacity-85";
 
-      const cardStyle = isNew
-        ? "bg-white border-2 border-[#FF2E00] notif-pulse"
-        : isCooking
-          ? "bg-amber-50/50 border-2 border-amber-400"
-          : "bg-slate-50/90 border border-slate-200 opacity-85";
-
-      const badgeStyle = isDone
-        ? "bg-emerald-100 text-emerald-700"
-        : isCooking
-          ? "bg-amber-100 text-amber-800"
-          : isCancelled
-            ? "bg-slate-200 text-slate-600"
-            : "bg-red-600 text-white";
+      const badgeStyle = isDone ? "bg-emerald-100 text-emerald-700"
+        : isCooking ? "bg-amber-100 text-amber-800"
+        : isCancelled ? "bg-slate-200 text-slate-600" : "bg-red-600 text-white";
 
       return `
         <div class="rounded-3xl p-5 shadow-sm ${cardStyle} space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <div>
-              <span class="font-mono text-xs font-extrabold bg-orange-100 text-[#FF2E00] px-2.5 py-1 rounded-lg">${o.orderId}</span>
+              <span class="font-mono text-xs font-extrabold bg-orange-100 theme-accent-text px-2.5 py-1 rounded-lg">${o.orderId}</span>
               <span class="text-xs text-slate-400 ml-2">${o.timestamp}</span>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -1144,44 +1455,26 @@
           <div class="bg-white/80 p-3 rounded-2xl border border-orange-100 space-y-1">
             ${o.items.map(i => `
               <div class="flex justify-between text-xs font-semibold">
-                <span>${i.nama} <b class="text-[#FF2E00]">x${i.qty}</b></span>
+                <span>${i.nama} <b class="theme-accent-text">x${i.qty}</b></span>
                 <span>${formatRupiah(i.harga * i.qty)}</span>
               </div>
             `).join("")}
             <div class="border-t border-orange-200 pt-1.5 mt-1.5 flex justify-between text-sm font-extrabold">
               <span>TOTAL</span>
-              <span class="text-[#FF2E00]">${formatRupiah(o.total)}</span>
+              <span class="theme-accent-text">${formatRupiah(o.total)}</span>
             </div>
           </div>
 
-          <p class="text-xs bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-xl text-slate-700">
-            <b>Catatan:</b> ${o.catatan}
-          </p>
+          <p class="text-xs bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-xl text-slate-700"><b>Catatan:</b> ${o.catatan}</p>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap gap-1.5">
-              <button
-                onclick="confirmPaymentStatus('${o.orderId}', '${isPaid ? "Belum Bayar" : "Sudah Bayar"}')"
-                ${isCancelled ? "disabled" : ""}
-                class="px-3 py-1.5 rounded-xl text-xs font-bold ${isCancelled ? "bg-slate-200 text-slate-400 cursor-not-allowed" : isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-blue-600 hover:bg-blue-700 text-white"}"
-              >
+              <button onclick="confirmPaymentStatus('${o.orderId}', '${isPaid ? "Belum Bayar" : "Sudah Bayar"}')" ${isCancelled ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-bold ${isCancelled ? "bg-slate-200 text-slate-400 cursor-not-allowed" : isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-blue-600 hover:bg-blue-700 text-white"}">
                 <i class="fa-solid fa-wallet"></i> ${isPaid ? "Sudah Bayar (Batal)" : "Konfirmasi Sudah Bayar"}
               </button>
-              <button
-                onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')"
-                ${disableCook ? "disabled" : ""}
-                class="px-3 py-1.5 rounded-xl text-xs font-bold ${disableCook ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-amber-500 hover:bg-amber-600 text-white"}"
-              >Proses / Masak</button>
-              <button
-                onclick="changeOrderStatus('${o.orderId}', 'Selesai')"
-                ${disableDone ? "disabled" : ""}
-                class="px-3 py-1.5 rounded-xl text-xs font-bold ${disableDone ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-700 text-white"}"
-              >Selesai</button>
-              <button
-                onclick="changeOrderStatus('${o.orderId}', 'Dibatalkan')"
-                ${isClosed ? "disabled" : ""}
-                class="px-3 py-1.5 rounded-xl text-xs font-bold ${isClosed ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-red-100 hover:bg-red-200 text-red-700"}"
-              >Batal</button>
+              <button onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')" ${isCooking || isClosed ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-bold ${isCooking || isClosed ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-amber-500 hover:bg-amber-600 text-white"}">Proses / Masak</button>
+              <button onclick="changeOrderStatus('${o.orderId}', 'Selesai')" ${isClosed ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-bold ${isClosed ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-700 text-white"}">Selesai</button>
+              <button onclick="changeOrderStatus('${o.orderId}', 'Dibatalkan')" ${isClosed ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-bold ${isClosed ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-red-100 hover:bg-red-200 text-red-700"}">Batal</button>
             </div>
             <button onclick="openPrintReceipt('${o.orderId}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
               <i class="fa-solid fa-print"></i> Cetak Struk
@@ -1210,8 +1503,7 @@
 
       document.getElementById("revPeriodLabel").textContent =
         filterType === "harian" ? pickedDate :
-        filterType === "bulanan" ? `Bulan ${pickedDate.slice(0, 7)}` :
-        `Tahun ${pickedDate.slice(0, 4)}`;
+        filterType === "bulanan" ? `Bulan ${pickedDate.slice(0, 7)}` : `Tahun ${pickedDate.slice(0, 4)}`;
       document.getElementById("statTotalRevenue").textContent = formatRupiah(totalRev);
       document.getElementById("statTotalOrders").textContent = `${validOrders.length} Pesanan`;
       document.getElementById("statPendingOrders").textContent = `${pendingCount} Antrean`;
@@ -1222,18 +1514,15 @@
       document.getElementById("kasirActiveCountLabel").textContent = activeOrders.length;
       document.getElementById("kasirDoneCountLabel").textContent = doneOrders.length;
 
-      const activeContainer = document.getElementById("kasirActiveOrdersList");
-      activeContainer.innerHTML = activeOrders.length === 0
+      document.getElementById("kasirActiveOrdersList").innerHTML = activeOrders.length === 0
         ? `<div class="bg-white rounded-3xl p-6 text-center text-slate-400 border border-orange-100">Tidak ada pesanan aktif / antrean masak.</div>`
         : activeOrders.map(renderKasirOrderCard).join("");
 
-      const doneContainer = document.getElementById("kasirDoneOrdersList");
-      doneContainer.innerHTML = doneOrders.length === 0
+      document.getElementById("kasirDoneOrdersList").innerHTML = doneOrders.length === 0
         ? `<div class="bg-white rounded-3xl p-6 text-center text-slate-400 border border-slate-100">Belum ada pesanan selesai atau dibatalkan.</div>`
         : doneOrders.map(renderKasirOrderCard).join("");
 
-      const stockContainer = document.getElementById("kasirStockList");
-      stockContainer.innerHTML = appState.menus.map(m => `
+      document.getElementById("kasirStockList").innerHTML = appState.menus.map(m => `
         <div class="flex items-center justify-between p-2.5 rounded-2xl border border-slate-100 bg-slate-50">
           <div class="pr-2">
             <p class="text-xs font-bold text-slate-800">${m.nama}</p>
@@ -1241,9 +1530,7 @@
           </div>
           <button onclick="toggleMenuAvailability('${m.id}', ${!m.tersedia})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
             m.tersedia ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-red-100 text-red-700 hover:bg-red-200'
-          }">
-            ${m.tersedia ? '✓ Tersedia' : '✕ Habis'}
-          </button>
+          }">${m.tersedia ? '✓ Tersedia' : '✕ Habis'}</button>
         </div>
       `).join("");
     }
@@ -1253,34 +1540,23 @@
       if (order) order.statusBayar = statusBayar;
       renderKasirDashboard();
       renderOrderTrackerList();
-
-      if (GAS_URL) {
-        await apiCall("updatePaymentStatus", { orderId, statusBayar });
-      } else {
-        localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
-      }
+      if (GAS_URL) await apiCall("updatePaymentStatus", { orderId, statusBayar });
+      else localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
     }
 
     async function changeOrderStatus(orderId, status) {
       const order = appState.orders.find(o => o.orderId === orderId);
       if (order) order.status = status;
       renderAll();
-
-      if (GAS_URL) {
-        await apiCall("updateOrderStatus", { orderId, status });
-      } else {
-        localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
-      }
+      if (GAS_URL) await apiCall("updateOrderStatus", { orderId, status });
+      else localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
     }
 
     async function toggleMenuAvailability(id, tersedia) {
       const menu = appState.menus.find(m => m.id === id);
       if (menu) menu.tersedia = tersedia;
       renderAll();
-
-      if (GAS_URL) {
-        await apiCall("toggleMenuStock", { id, tersedia });
-      }
+      if (GAS_URL) await apiCall("toggleMenuStock", { id, tersedia });
     }
 
     function openPrintReceipt(orderId) {
@@ -1311,10 +1587,7 @@
             </div>
           `).join("")}
         </div>
-        <div class="pt-1 flex justify-between font-bold text-sm">
-          <span>TOTAL</span>
-          <span>${formatRupiah(o.total)}</span>
-        </div>
+        <div class="pt-1 flex justify-between font-bold text-sm"><span>TOTAL</span><span>${formatRupiah(o.total)}</span></div>
         <p class="text-[10px] pt-1">Catatan: ${o.catatan}</p>
         <div class="text-center pt-3 border-t border-dashed border-slate-400 text-[10px]">
           <p>Terima Kasih Atas Kunjungan Anda!</p>
@@ -1339,26 +1612,19 @@
       document.getElementById("admKasirPass").value = s.kasir_password || "kasir123";
       document.getElementById("admAdminPass").value = s.admin_password || "admin123";
 
-      const grid = document.getElementById("adminMenuGrid");
-      grid.innerHTML = appState.menus.map(m => `
+      document.getElementById("adminMenuGrid").innerHTML = appState.menus.map(m => `
         <div class="rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between bg-slate-50">
           <div>
-            <div class="menu-img-frame">
-              <img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}">
-            </div>
+            <div class="menu-img-frame"><img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}"></div>
             <div class="p-3">
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-700">${m.kategori}</span>
               <h4 class="font-bold text-sm text-slate-800 mt-1">${m.nama}</h4>
-              <p class="text-xs font-extrabold text-[#FF2E00]">${formatRupiah(m.harga)}</p>
+              <p class="text-xs font-extrabold theme-accent-text">${formatRupiah(m.harga)}</p>
             </div>
           </div>
           <div class="p-3 pt-0 flex gap-2">
-            <button onclick="openMenuFormModal('${m.id}')" class="flex-1 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
-              <i class="fa-solid fa-pen"></i> Edit
-            </button>
-            <button onclick="deleteMenuItem('${m.id}')" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-600 text-xs font-bold">
-              <i class="fa-solid fa-trash"></i>
-            </button>
+            <button onclick="openMenuFormModal('${m.id}')" class="flex-1 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button onclick="deleteMenuItem('${m.id}')" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
       `).join("");
@@ -1373,7 +1639,6 @@
     function handleImageUpload(event, targetType) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
@@ -1383,36 +1648,19 @@
           const targetH = targetType === "logo" ? 500 : 900;
           canvas.width = targetW;
           canvas.height = targetH;
-
           const ctx = canvas.getContext("2d");
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
-
           const srcRatio = img.width / img.height;
           const dstRatio = targetW / targetH;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
-
-          if (srcRatio > dstRatio) {
-            sw = img.height * dstRatio;
-            sx = (img.width - sw) / 2;
-          } else {
-            sh = img.width / dstRatio;
-            sy = (img.height - sh) / 2;
-          }
-
+          if (srcRatio > dstRatio) { sw = img.height * dstRatio; sx = (img.width - sw) / 2; }
+          else { sh = img.width / dstRatio; sy = (img.height - sh) / 2; }
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
           const hdBase64 = canvas.toDataURL("image/jpeg", 0.92);
-
-          if (targetType === "logo") {
-            document.getElementById("admLogoPreview").src = hdBase64;
-            appState.settings.store_logo = hdBase64;
-          } else if (targetType === "qris") {
-            document.getElementById("admQrisPreview").src = hdBase64;
-            appState.settings.payment_qris = hdBase64;
-          } else {
-            document.getElementById("menuImgPreview").src = hdBase64;
-            document.getElementById("menuImgUrlInput").value = hdBase64;
-          }
+          if (targetType === "logo") { document.getElementById("admLogoPreview").src = hdBase64; appState.settings.store_logo = hdBase64; }
+          else if (targetType === "qris") { document.getElementById("admQrisPreview").src = hdBase64; appState.settings.payment_qris = hdBase64; }
+          else { document.getElementById("menuImgPreview").src = hdBase64; document.getElementById("menuImgUrlInput").value = hdBase64; }
         };
         img.src = e.target.result;
       };
@@ -1488,7 +1736,6 @@
       const harga = Number(document.getElementById("menuPriceInput").value);
       const deskripsi = document.getElementById("menuDescInput").value.trim();
       const gambar = document.getElementById("menuImgUrlInput").value.trim();
-
       if (!nama || !harga) return alert("Nama menu dan harga wajib diisi!");
 
       const btn = document.getElementById("btnSaveMenu");
@@ -1496,7 +1743,6 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah & Menyimpan...`;
 
       const payload = { id, nama, kategori, harga, deskripsi, gambar, tersedia: true };
-
       if (GAS_URL) {
         await apiCall("saveMenu", payload);
         await fetchAllData(false);
@@ -1519,13 +1765,12 @@
       if (!confirm("Hapus menu ini secara permanen?")) return;
       appState.menus = appState.menus.filter(m => m.id !== id);
       renderAll();
-      if (GAS_URL) {
-        await apiCall("deleteMenu", { id });
-      }
+      if (GAS_URL) await apiCall("deleteMenu", { id });
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add("hidden");
+      if (id === "themeModal") applyThemeVariables(appState.theme);
       if (id === "orderTrackerModal") {
         clearInterval(orderTrackerInterval);
         orderTrackerInterval = null;
