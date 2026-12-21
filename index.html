@@ -169,8 +169,11 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran *</label>
               <select id="custPayment" onchange="updateCustomerPaymentUI()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500"></select>
-              <div id="customerPaymentInfo" class="mt-2 p-2.5 rounded-xl bg-orange-50/70 border border-orange-100 text-xs text-slate-700 whitespace-pre-line hidden"></div>
-              <img id="customerQrisImage" class="hidden mt-2 max-h-44 mx-auto rounded-xl border p-2 bg-white" alt="QRIS pembayaran">
+              <div id="customerPaymentInfo" class="mt-2 p-2.5 rounded-xl bg-orange-50/90 border border-orange-200 text-xs text-slate-700 whitespace-pre-line hidden"></div>
+              <div id="customerQrisBox" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-orange-200 text-center space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-600">Scan QRIS untuk Pembayaran</p>
+                <img id="customerQrisImage" class="max-h-48 mx-auto rounded-xl object-contain" alt="QRIS pembayaran" onerror="this.closest('#customerQrisBox').classList.add('hidden'); document.getElementById('customerPaymentInfo').classList.remove('hidden');">
+              </div>
             </div>
 
             <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-2xl flex items-center justify-between border border-orange-200">
@@ -325,8 +328,12 @@
             <input type="text" id="admPaymentMethods" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Detail Rekening / E-Wallet</label>
-            <textarea id="admPaymentDetail" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+            <label class="block text-xs font-bold text-slate-600 mb-1">No. Rekening / Transfer Bank</label>
+            <textarea id="admPaymentBankDetail" rows="2" placeholder="Contoh: BCA 1234567890 a.n. Seblak Juara" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">No. HP / Akun E-Wallet (DANA, GoPay, OVO)</label>
+            <textarea id="admPaymentEwalletDetail" rows="2" placeholder="Contoh: DANA / GoPay / OVO: 0812-3456-7890" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Upload QRIS (PNG/JPG)</label>
@@ -482,6 +489,8 @@
         notif_voice_text: "Pesanan masuk diterima",
         payment_methods: "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay",
         payment_detail: "",
+        payment_bank_detail: "",
+        payment_ewallet_detail: "",
         payment_qris: "",
         kasir_password: "kasir123",
         admin_password: "admin123"
@@ -505,6 +514,16 @@
     };
 
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function normalizeImageUrl(url) {
+      const val = String(url || "").trim();
+      if (!val) return "";
+      const match = val.match(/drive\.google\.com\/file\/d\/([^/]+)/) || val.match(/[?&]id=([^&]+)/);
+      if (val.includes("drive.google.com") && match && match[1]) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}`;
+      }
+      return val;
+    }
 
     function normalizeDateKey(val) {
       if (!val) return "";
@@ -598,18 +617,37 @@
       const s = appState.settings;
       const paySelect = document.getElementById("custPayment");
       const info = document.getElementById("customerPaymentInfo");
+      const qrisBox = document.getElementById("customerQrisBox");
       const qris = document.getElementById("customerQrisImage");
       const selectedMethod = String(paySelect?.value || "");
+      const upper = selectedMethod.toUpperCase();
+
+      const isQris = upper.includes("QRIS");
+      const isBank = upper.includes("TRANSFER") || upper.includes("BANK") || upper.includes("BCA") || upper.includes("BRI") || upper.includes("BNI") || upper.includes("MANDIRI");
+      const isEwallet = upper.includes("DANA") || upper.includes("GOPAY") || upper.includes("OVO") || upper.includes("SHOPEEPAY") || upper.includes("E-WALLET") || upper.includes("EWALLET");
+
+      let detailText = "";
+      if (isBank) {
+        detailText = String(s.payment_bank_detail || s.payment_detail || "").trim();
+      } else if (isEwallet) {
+        detailText = String(s.payment_ewallet_detail || s.payment_detail || "").trim();
+      } else if (!isQris) {
+        detailText = String(s.payment_detail || "").trim();
+      }
 
       if (info) {
-        const detail = String(s.payment_detail || "").trim();
-        info.textContent = detail;
-        info.classList.toggle("hidden", !detail);
+        info.textContent = detailText;
+        info.classList.toggle("hidden", !detailText);
       }
-      if (qris) {
-        const isQris = selectedMethod.toUpperCase().includes("QRIS");
-        qris.src = s.payment_qris || "";
-        qris.classList.toggle("hidden", !s.payment_qris || !isQris);
+
+      const qrisUrl = normalizeImageUrl(s.payment_qris);
+      if (qrisBox && qris) {
+        if (isQris && qrisUrl) {
+          qris.src = qrisUrl;
+          qrisBox.classList.remove("hidden");
+        } else {
+          qrisBox.classList.add("hidden");
+        }
       }
     }
 
@@ -617,11 +655,12 @@
       const s = appState.settings;
       document.getElementById("navStoreName").textContent = s.store_name;
       document.getElementById("navStoreTagline").textContent = s.store_tagline;
-      if (s.store_logo) document.getElementById("navStoreLogo").src = s.store_logo;
+      const logoUrl = normalizeImageUrl(s.store_logo);
+      if (logoUrl) document.getElementById("navStoreLogo").src = logoUrl;
 
       const paySelect = document.getElementById("custPayment");
       const prevPayment = paySelect ? paySelect.value : "";
-      const methods = (s.payment_methods || "Tunai (Kasir), QRIS").split(",").map(m => m.trim()).filter(Boolean);
+      const methods = (s.payment_methods || "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay").split(",").map(m => m.trim()).filter(Boolean);
       const currentOptions = Array.from(paySelect.options).map(o => o.value);
       const optionsChanged = JSON.stringify(currentOptions) !== JSON.stringify(methods);
 
@@ -756,7 +795,7 @@
         <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md border border-orange-100 flex flex-col justify-between ${!m.tersedia ? 'opacity-70 grayscale' : ''}">
           <div>
             <div class="menu-img-frame">
-              <img src="${m.gambar}" alt="${m.nama}" loading="lazy">
+              <img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}" loading="lazy">
               <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">
                 ${m.kategori}
               </span>
@@ -1041,7 +1080,7 @@
                 ${isCancelled ? "disabled" : ""}
                 class="px-3 py-1.5 rounded-xl text-xs font-bold ${isCancelled ? "bg-slate-200 text-slate-400 cursor-not-allowed" : isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-blue-600 hover:bg-blue-700 text-white"}"
               >
-                <i class="fa-solid fa-wallet"></i> ${isPaid ? "Sudah Bayar" : "Konfirmasi Sudah Bayar"}
+                <i class="fa-solid fa-wallet"></i> ${isPaid ? "Sudah Bayar (Batal)" : "Konfirmasi Sudah Bayar"}
               </button>
               <button
                 onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')"
@@ -1205,11 +1244,12 @@
       document.getElementById("admStoreTagline").value = s.store_tagline || "";
       document.getElementById("admStoreAddress").value = s.store_address || "";
       document.getElementById("admStorePhone").value = s.store_phone || "";
-      document.getElementById("admLogoPreview").src = s.store_logo || "";
+      document.getElementById("admLogoPreview").src = normalizeImageUrl(s.store_logo) || "";
       document.getElementById("admNotifVoice").value = s.notif_voice_text || "Pesanan masuk diterima";
       document.getElementById("admPaymentMethods").value = s.payment_methods || "";
-      document.getElementById("admPaymentDetail").value = s.payment_detail || "";
-      document.getElementById("admQrisPreview").src = s.payment_qris || "";
+      document.getElementById("admPaymentBankDetail").value = s.payment_bank_detail || s.payment_detail || "";
+      document.getElementById("admPaymentEwalletDetail").value = s.payment_ewallet_detail || s.payment_detail || "";
+      document.getElementById("admQrisPreview").src = normalizeImageUrl(s.payment_qris) || "";
       document.getElementById("admKasirPass").value = s.kasir_password || "kasir123";
       document.getElementById("admAdminPass").value = s.admin_password || "admin123";
 
@@ -1218,7 +1258,7 @@
         <div class="rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between bg-slate-50">
           <div>
             <div class="menu-img-frame">
-              <img src="${m.gambar}" alt="${m.nama}">
+              <img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}">
             </div>
             <div class="p-3">
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-700">${m.kategori}</span>
@@ -1299,6 +1339,9 @@
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
 
+      const bankDetail = document.getElementById("admPaymentBankDetail").value.trim();
+      const ewalletDetail = document.getElementById("admPaymentEwalletDetail").value.trim();
+
       const updated = {
         store_name: document.getElementById("admStoreName").value.trim(),
         store_tagline: document.getElementById("admStoreTagline").value.trim(),
@@ -1307,7 +1350,9 @@
         store_logo: appState.settings.store_logo,
         notif_voice_text: document.getElementById("admNotifVoice").value.trim() || "Pesanan masuk diterima",
         payment_methods: document.getElementById("admPaymentMethods").value.trim(),
-        payment_detail: document.getElementById("admPaymentDetail").value.trim(),
+        payment_bank_detail: bankDetail,
+        payment_ewallet_detail: ewalletDetail,
+        payment_detail: bankDetail || ewalletDetail || "",
         payment_qris: appState.settings.payment_qris || "",
         kasir_password: document.getElementById("admKasirPass").value.trim(),
         admin_password: document.getElementById("admAdminPass").value.trim()
@@ -1335,7 +1380,7 @@
         document.getElementById("menuCategoryInput").value = m.kategori;
         document.getElementById("menuPriceInput").value = m.harga;
         document.getElementById("menuDescInput").value = m.deskripsi || "";
-        document.getElementById("menuImgPreview").src = m.gambar;
+        document.getElementById("menuImgPreview").src = normalizeImageUrl(m.gambar);
         document.getElementById("menuImgUrlInput").value = m.gambar;
       } else {
         document.getElementById("menuModalTitle").textContent = "Tambah Menu Baru";
