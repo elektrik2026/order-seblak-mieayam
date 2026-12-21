@@ -635,26 +635,11 @@ BRI: 0987654321 a.n. Seblak Juara",
       // Buka kunci audio SpeechSynthesis pada interaksi klik pertama di halaman
       document.body.addEventListener("click", unlockSpeechEngine, { once: true });
 
-      const cachedSettings = localStorage.getItem("seblak_cached_settings");
-      if (cachedSettings) {
-        try {
-          appState.settings = { ...appState.settings, ...JSON.parse(cachedSettings) };
-        } catch (e) {}
-      }
-
-      // Tandai saat user sedang mengedit form di panel Admin agar polling 20 detik tidak menimpa ketikan
-      const adminSection = document.getElementById("view-admin");
-      if (adminSection) {
-        adminSection.addEventListener("input", markAdminEditing);
-        adminSection.addEventListener("change", markAdminEditing);
-      }
-
       if (!GAS_URL) {
         document.getElementById("setupBanner").classList.remove("hidden");
         loadLocalDemoOrders();
         renderAll();
       } else {
-        renderAll();
         fetchAllData(false);
       }
 
@@ -758,37 +743,15 @@ BRI: 0987654321 a.n. Seblak Juara",
       }
     }
 
-    let isAdminEditing = false;
-
-    function markAdminEditing() {
-      isAdminEditing = true;
-    }
-
     async function fetchAllData(manual = false) {
       try {
         const res = await fetch(`${GAS_URL}?action=getInitialData&_t=${Date.now()}`);
         const data = await res.json();
         if (data.status === "success") {
-          const serverSettings = data.settings || {};
-          // Hindari menimpa field yang kosong di Sheet jika sebelumnya sudah ada nilai lokal
-          const merged = { ...appState.settings };
-          Object.keys(serverSettings).forEach(k => {
-            if (serverSettings[k] !== undefined && serverSettings[k] !== null && String(serverSettings[k]) !== "") {
-              merged[k] = serverSettings[k];
-            }
-          });
-          appState.settings = merged;
-          localStorage.setItem("seblak_cached_settings", JSON.stringify(appState.settings));
+          appState.settings = { ...appState.settings, ...data.settings };
           appState.menus = data.menus;
           processIncomingOrders(data.orders);
-          if (isAdminEditing && !manual) {
-            applyStoreBranding();
-            renderCustomerMenu();
-            renderCart();
-            renderKasirDashboard();
-          } else {
-            renderAll();
-          }
+          renderAll();
         }
       } catch (err) {
         console.error("Gagal sinkronisasi Apps Script:", err);
@@ -1647,30 +1610,11 @@ BRI: 0987654321 a.n. Seblak Juara",
         admin_password: document.getElementById("admAdminPass").value.trim()
       };
 
-      // Simpan URL gambar yang sudah terupload (jika ada) agar tidak hilang saat reload
       appState.settings = { ...appState.settings, ...updated };
-      localStorage.setItem("seblak_cached_settings", JSON.stringify(appState.settings));
-
       if (GAS_URL) {
-        try {
-          const res = await apiCall("saveSettings", updated);
-          if (!res || res.status !== "success") {
-            throw new Error(res?.message || "Respon server tidak valid");
-          }
-          if (res.settings) {
-            appState.settings = { ...appState.settings, ...res.settings };
-            localStorage.setItem("seblak_cached_settings", JSON.stringify(appState.settings));
-          }
-          isAdminEditing = false;
-          await fetchAllData(true);
-        } catch (err) {
-          btn.disabled = false;
-          btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan`;
-          alert("Gagal menyimpan ke Google Sheets: " + err.message);
-          return;
-        }
+        await apiCall("saveSettings", updated);
+        await fetchAllData(false);
       } else {
-        isAdminEditing = false;
         renderAll();
       }
 
