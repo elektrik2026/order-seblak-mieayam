@@ -24,7 +24,6 @@
     h1, h2, h3, .font-display {
       font-family: 'Fredoka', sans-serif;
     }
-    /* Bingkai Gambar Menu Anti-Pecah & Presisi 4:3 */
     .menu-img-frame {
       aspect-ratio: 4 / 3;
       width: 100%;
@@ -42,7 +41,6 @@
     .menu-card:hover .menu-img-frame img {
       transform: scale(1.06);
     }
-    /* Animasi Notifikasi Masuk */
     @keyframes pulseRing {
       0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 46, 0, 0.7); }
       70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(255, 46, 0, 0); }
@@ -51,7 +49,6 @@
     .notif-pulse {
       animation: pulseRing 1.5s infinite;
     }
-    /* Styling Khusus Cetak Struk Thermal 58mm / 80mm */
     @media print {
       body * { visibility: hidden !important; }
       #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
@@ -72,7 +69,7 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
-  <!-- NAVBAR COLORFUL SEBLAK THEME -->
+  <!-- NAVBAR -->
   <header class="sticky top-0 z-40 bg-gradient-to-r from-[#FF2E00] via-[#FF5E00] to-[#FF9900] text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -85,7 +82,6 @@
         </div>
       </div>
 
-      <!-- ROLE SWITCHER TABS -->
       <nav class="flex items-center gap-1.5 bg-black/20 p-1.5 rounded-2xl backdrop-blur-sm">
         <button onclick="switchRole('pelanggan')" id="tab-pelanggan" class="role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 bg-white text-[#FF2E00] shadow">
           <i class="fa-solid fa-bowl-food"></i> Pelanggan
@@ -104,7 +100,7 @@
     </div>
   </header>
 
-  <!-- BANNER SETUP URL APPS SCRIPT (Muncul jika URL belum diisi) -->
+  <!-- BANNER SETUP -->
   <div id="setupBanner" class="hidden bg-yellow-300 border-b-2 border-orange-500 text-slate-900 px-4 py-2.5 text-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 font-semibold">
@@ -120,11 +116,8 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-    <!-- ========================================================= -->
-    <!-- 1. VIEW PELANGGAN                                         -->
-    <!-- ========================================================= -->
+    <!-- 1. VIEW PELANGGAN -->
     <section id="view-pelanggan" class="space-y-6">
-      <!-- Sub-Navigasi Pelanggan: Menu vs Status Pesanan -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl shadow-sm border border-orange-100">
         <div class="flex flex-wrap gap-2" id="categoryFilterBar">
           <button onclick="filterMenuCategory('Semua')" class="cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white shadow">Semua Menu</button>
@@ -138,12 +131,8 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <!-- KATALOG MENU (2 Kolom) -->
-        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5" id="customerMenuGrid">
-          <!-- Diisi via JavaScript -->
-        </div>
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5" id="customerMenuGrid"></div>
 
-        <!-- KERANJANG & CHECKOUT PELANGGAN (1 Kolom Sticky) -->
         <div class="bg-white rounded-3xl shadow-xl border-2 border-orange-200 p-5 sticky top-24 space-y-4">
           <div class="flex items-center justify-between border-b border-orange-100 pb-3">
             <h2 class="text-xl font-bold text-[#FF2E00] flex items-center gap-2">
@@ -179,9 +168,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran *</label>
-              <select id="custPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500">
-                <!-- Diisi dinamis dari Settings -->
-              </select>
+              <select id="custPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500"></select>
               <div id="customerPaymentInfo" class="mt-2 text-xs text-slate-600 whitespace-pre-line"></div>
               <img id="customerQrisImage" class="hidden mt-2 max-h-40 mx-auto rounded-xl border p-2 bg-white" alt="QRIS pembayaran">
             </div>
@@ -199,11 +186,8 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 2. VIEW KASIR                                             -->
-    <!-- ========================================================= -->
+    <!-- 2. VIEW KASIR -->
     <section id="view-kasir" class="hidden space-y-6">
-      <!-- TOP BAR KASIR: Suara Notifikasi & Filter Pendapatan -->
       <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
@@ -227,7 +211,6 @@
         </div>
       </div>
 
-      <!-- DASHBOARD PENDAPATAN DENGAN FILTER HARIAN / BULANAN / TAHUNAN -->
       <div class="bg-gradient-to-br from-[#FF2E00] via-[#FF5E00] to-[#FF9900] rounded-3xl p-6 text-white shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="text-lg font-bold flex items-center gap-2">
@@ -257,33 +240,24 @@
         </div>
       </div>
 
-      <!-- TAB KASIR: ANTREAN PESANAN vs ATUR STOK MENU -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- DAFTAR PESANAN MASUK (2 Kolom) -->
         <div class="lg:col-span-2 space-y-4">
           <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
             <i class="fa-solid fa-bell text-[#FF2E00]"></i> Daftar Pesanan Masuk
           </h3>
-          <div id="kasirOrdersList" class="space-y-4">
-            <!-- Diisi JS -->
-          </div>
+          <div id="kasirOrdersList" class="space-y-4"></div>
         </div>
 
-        <!-- KONTROL KETERSEDIAAN MENU (TERSEDIA / HABIS) -->
         <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 space-y-4 h-fit">
           <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
             <i class="fa-solid fa-toggle-on text-emerald-500"></i> Atur Stok Menu (Tersedia / Habis)
           </h3>
-          <div id="kasirStockList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
-            <!-- Diisi JS -->
-          </div>
+          <div id="kasirStockList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 3. VIEW ADMIN                                             -->
-    <!-- ========================================================= -->
+    <!-- 3. VIEW ADMIN -->
     <section id="view-admin" class="hidden space-y-6">
       <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -296,7 +270,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- FORM PENGATURAN TOKO, PASSWORD & SUARA NOTIFIKASI -->
         <div class="bg-white rounded-3xl p-6 shadow-md border border-orange-100 space-y-4 h-fit">
           <h3 class="text-lg font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
             <i class="fa-solid fa-store text-orange-500"></i> Pengaturan Usaha & Sistem
@@ -341,7 +314,7 @@
             <input type="text" id="admPaymentMethods" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Detail Rekening / E-Wallet (contoh: BCA 123... a.n. Toko; DANA 08...)</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Detail Rekening / E-Wallet</label>
             <textarea id="admPaymentDetail" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
           </div>
           <div>
@@ -366,7 +339,6 @@
           </button>
         </div>
 
-        <!-- KELOLA MENU (TAMBAH / EDIT / UPLOAD GAMBAR HD AUTO-FIT) -->
         <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-md border border-orange-100 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -377,20 +349,14 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="adminMenuGrid">
-            <!-- Diisi JS -->
-          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="adminMenuGrid"></div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- ========================================================= -->
-  <!-- MODALS (LOGIN, FORM MENU HD CROPPER, TRACKER, STRUK, APPS SCRIPT URL) -->
-  <!-- ========================================================= -->
-
-  <!-- MODAL LOGIN KASIR / ADMIN -->
+  <!-- MODALS -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4">
       <div class="text-center">
@@ -408,16 +374,13 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT MENU DENGAN SMART IMAGE HD PROCESSOR -->
   <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4 my-8">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="menuModalTitle" class="text-xl font-bold text-[#FF2E00]">Tambah Menu Baru</h3>
         <button onclick="closeModal('menuFormModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
-
       <input type="hidden" id="editMenuId">
-
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Nama Menu *</label>
@@ -433,18 +396,14 @@
           </select>
         </div>
       </div>
-
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Harga (Rp) *</label>
         <input type="number" id="menuPriceInput" placeholder="18000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold">
       </div>
-
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Deskripsi Menu</label>
         <textarea id="menuDescInput" rows="2" placeholder="Isian lengkap dengan bumbu kencur pilihan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
       </div>
-
-      <!-- UPLOAD GAMBAR RESOLUSI TINGGI & AUTO-FIT 4:3 -->
       <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200 space-y-2">
         <div class="flex items-center justify-between">
           <label class="text-xs font-bold text-orange-800">Foto Menu (HD Auto-Fit Bingkai 4:3 Anti-Pecah)</label>
@@ -456,32 +415,25 @@
         <input type="file" accept="image/*" onchange="handleImageUpload(event, 'menu')" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#FF2E00] file:text-white file:font-bold cursor-pointer">
         <input type="text" id="menuImgUrlInput" placeholder="Atau tempel URL gambar langsung..." onchange="document.getElementById('menuImgPreview').src=this.value" class="w-full px-3 py-1.5 rounded-lg border border-orange-200 text-xs bg-white">
       </div>
-
       <button onclick="saveMenuItem()" id="btnSaveMenu" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white font-bold text-sm shadow-lg">
         <i class="fa-solid fa-check"></i> Simpan Menu
       </button>
     </div>
   </div>
 
-  <!-- MODAL STATUS PESANAN PELANGGAN -->
   <div id="orderTrackerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-emerald-300 space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="text-xl font-bold text-emerald-700"><i class="fa-solid fa-receipt"></i> Status Pesanan Anda</h3>
         <button onclick="closeModal('orderTrackerModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
-      <div id="customerOrderStatusList" class="space-y-3 overflow-y-auto flex-1 pr-1">
-        <!-- Diisi JS -->
-      </div>
+      <div id="customerOrderStatusList" class="space-y-3 overflow-y-auto flex-1 pr-1"></div>
     </div>
   </div>
 
-  <!-- MODAL CETAK STRUK THERMAL -->
   <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-      <div id="receiptPrintArea" class="bg-white p-4 border border-dashed border-slate-300 rounded-xl font-mono text-xs text-slate-900 space-y-2">
-        <!-- Isi struk dirender JS -->
-      </div>
+      <div id="receiptPrintArea" class="bg-white p-4 border border-dashed border-slate-300 rounded-xl font-mono text-xs text-slate-900 space-y-2"></div>
       <div class="flex gap-2">
         <button onclick="closeModal('receiptModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-bold text-sm">Tutup</button>
         <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-[#FF2E00] text-white font-bold text-sm shadow">
@@ -491,7 +443,6 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIGURASI GOOGLE APPS SCRIPT URL -->
   <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4">
       <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-cloud-arrow-up text-[#FF2E00]"></i> Koneksi Google Apps Script</h3>
@@ -506,10 +457,8 @@
     </div>
   </div>
 
-  <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
     const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx9pwW09pWUSEPXvgosrBfb2aNuFh1RWoBWBebY9lzz6jq7KZAJGrUTqPgeGCk-rFc0XQ/exec";
-
     let GAS_URL = localStorage.getItem("seblak_gas_url") || DEFAULT_GAS_WEBAPP_URL;
 
     let appState = {
@@ -544,9 +493,29 @@
 
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
+    function normalizeDateKey(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str.slice(0, 10);
+
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(d);
+
+      const y = parts.find(p => p.type === "year")?.value || "";
+      const m = parts.find(p => p.type === "month")?.value || "";
+      const day = parts.find(p => p.type === "day")?.value || "";
+      return `${y}-${m}-${day}`;
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
-      const today = new Date().toISOString().split("T")[0];
-      document.getElementById("revDatePicker").value = today;
+      document.getElementById("revDatePicker").value = normalizeDateKey(new Date());
 
       if (!GAS_URL) {
         document.getElementById("setupBanner").classList.remove("hidden");
@@ -832,7 +801,7 @@
         const newOrder = {
           orderId,
           timestamp: now.toLocaleString("id-ID"),
-          tanggal: now.toISOString().split("T")[0],
+          tanggal: normalizeDateKey(now),
           ...payload,
           status: "Menunggu Konfirmasi"
         };
@@ -931,14 +900,15 @@
     }
 
     function renderKasirDashboard() {
-      const pickedDate = document.getElementById("revDatePicker").value || new Date().toISOString().split("T")[0];
+      const pickedDate = document.getElementById("revDatePicker").value || normalizeDateKey(new Date());
       const filterType = appState.revenueFilter;
 
       const filteredOrders = appState.orders.filter(o => {
-        if (!o.tanggal) return false;
-        if (filterType === "harian") return o.tanggal === pickedDate;
-        if (filterType === "bulanan") return o.tanggal.slice(0, 7) === pickedDate.slice(0, 7);
-        if (filterType === "tahunan") return o.tanggal.slice(0, 4) === pickedDate.slice(0, 4);
+        const orderDate = normalizeDateKey(o.tanggal || o.timestamp);
+        if (!orderDate) return false;
+        if (filterType === "harian") return orderDate === pickedDate;
+        if (filterType === "bulanan") return orderDate.slice(0, 7) === pickedDate.slice(0, 7);
+        if (filterType === "tahunan") return orderDate.slice(0, 4) === pickedDate.slice(0, 4);
         return true;
       });
 
