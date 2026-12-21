@@ -572,7 +572,7 @@
           const newOrders = data.orders || [];
           if (appState.knownOrderIds.size > 0) {
             const hasBrandNew = newOrders.some(o => !appState.knownOrderIds.has(o.orderId) && o.status === "Menunggu Konfirmasi");
-            if (hasBrandNew && appState.audioEnabled) {
+            if (hasBrandNew && appState.audioEnabled && appState.authenticatedRole === "kasir") {
               triggerVoiceNotification();
             }
           }
@@ -716,6 +716,36 @@
       renderCustomerMenu();
     }
 
+    function renderMenuActionControl(menu) {
+      if (!menu.tersedia) {
+        return `<button disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed">Habis</button>`;
+      }
+      const cartItem = appState.cart.find(c => c.id === menu.id);
+      const qty = cartItem ? cartItem.qty : 0;
+      if (qty <= 0) {
+        return `
+          <button type="button" onclick="addToCart('${menu.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white hover:shadow-lg active:scale-95 transition">
+            <i class="fa-solid fa-plus"></i> Tambah
+          </button>
+        `;
+      }
+      return `
+        <div class="inline-flex items-center gap-1 bg-orange-50 border border-orange-200 rounded-xl p-1">
+          <button type="button" onclick="updateCartQty('${menu.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-extrabold text-[#FF2E00] active:scale-90">-</button>
+          <span class="w-7 text-center text-xs font-extrabold text-slate-800">${qty}</span>
+          <button type="button" onclick="updateCartQty('${menu.id}', 1)" class="w-7 h-7 rounded-lg bg-[#FF2E00] text-white font-extrabold active:scale-90">+</button>
+        </div>
+      `;
+    }
+
+    function syncMenuCardAction(menuId) {
+      const menu = appState.menus.find(m => m.id === menuId);
+      const slot = document.querySelector(`[data-menu-action="${menuId}"]`);
+      if (menu && slot) {
+        slot.innerHTML = renderMenuActionControl(menu);
+      }
+    }
+
     function renderCustomerMenu() {
       const grid = document.getElementById("customerMenuGrid");
       const filtered = appState.selectedCategory === "Semua"
@@ -740,11 +770,9 @@
               <p class="text-xs text-slate-500 line-clamp-2">${m.deskripsi || ''}</p>
             </div>
           </div>
-          <div class="px-4 pb-4 pt-2 flex items-center justify-between">
+          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2">
             <span class="text-lg font-extrabold text-[#FF2E00]">${formatRupiah(m.harga)}</span>
-            <button onclick="addToCart('${m.id}')" ${!m.tersedia ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold ${m.tersedia ? 'bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white hover:shadow-lg active:scale-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} transition">
-              <i class="fa-solid fa-plus"></i> ${((appState.cart.find(c => c.id === m.id) || {}).qty || 0) || "Tambah"}
-            </button>
+            <div data-menu-action="${m.id}">${renderMenuActionControl(m)}</div>
           </div>
         </div>
       `).join("");
@@ -759,6 +787,7 @@
       } else {
         appState.cart.push({ id: menu.id, nama: menu.nama, harga: menu.harga, qty: 1 });
       }
+      syncMenuCardAction(menuId);
       renderCart();
     }
 
@@ -767,6 +796,7 @@
       if (idx === -1) return;
       appState.cart[idx].qty += delta;
       if (appState.cart[idx].qty <= 0) appState.cart.splice(idx, 1);
+      syncMenuCardAction(menuId);
       renderCart();
     }
 
@@ -835,17 +865,18 @@
           timestamp: now.toLocaleString("id-ID"),
           tanggal: normalizeDateKey(now),
           ...payload,
-          status: "Menunggu Konfirmasi"
+          status: "Menunggu Konfirmasi",
+          statusBayar: "Belum Bayar"
         };
         appState.orders.unshift(newOrder);
         localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
         saveMyOrderHistory(orderId);
-        if (appState.audioEnabled) triggerVoiceNotification();
         renderAll();
       }
 
       appState.cart = [];
       document.getElementById("custNotes").value = "";
+      renderCustomerMenu();
       renderCart();
       btn.disabled = false;
       btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pesanan Sekarang`;
@@ -870,11 +901,15 @@
           const statusColor = o.status === "Selesai" ? "bg-emerald-100 text-emerald-700" :
                               o.status === "Sedang Dimasak" ? "bg-amber-100 text-amber-800" :
                               "bg-red-100 text-red-700";
+          const isPaid = o.statusBayar === "Sudah Bayar";
           return `
             <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="font-mono text-xs font-extrabold text-slate-700">${o.orderId}</span>
-                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
+                <div class="flex gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">${isPaid ? "Sudah Bayar" : "Belum Bayar"}</span>
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
+                </div>
               </div>
               <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • HP: ${o.noHp || "-"} • ${o.metodeBayar}</p>
               <ul class="text-xs text-slate-700 list-disc pl-4">
@@ -893,6 +928,7 @@
     }
 
     function triggerVoiceNotification() {
+      if (appState.authenticatedRole !== "kasir") return;
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const text = appState.settings.notif_voice_text || "Pesanan masuk diterima";
@@ -904,7 +940,12 @@
     }
 
     function testVoiceNotification() {
-      triggerVoiceNotification();
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = appState.settings.notif_voice_text || "Pesanan masuk diterima";
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "id-ID";
+      window.speechSynthesis.speak(utterance);
     }
 
     function toggleAudioMonitor() {
@@ -937,6 +978,7 @@
       const isDone = o.status === "Selesai";
       const isCancelled = o.status === "Dibatalkan";
       const isClosed = isDone || isCancelled;
+      const isPaid = o.statusBayar === "Sudah Bayar";
 
       const disableCook = isCooking || isClosed;
       const disableDone = isClosed;
@@ -962,7 +1004,12 @@
               <span class="font-mono text-xs font-extrabold bg-orange-100 text-[#FF2E00] px-2.5 py-1 rounded-lg">${o.orderId}</span>
               <span class="text-xs text-slate-400 ml-2">${o.timestamp}</span>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${badgeStyle}">${o.status}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
+                <i class="fa-solid ${isPaid ? "fa-check-circle" : "fa-clock"}"></i> ${isPaid ? "Sudah Bayar" : "Belum Bayar"}
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${badgeStyle}">${o.status}</span>
+            </div>
           </div>
 
           <div class="flex flex-wrap justify-between text-sm">
@@ -989,6 +1036,13 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap gap-1.5">
+              <button
+                onclick="confirmPaymentStatus('${o.orderId}', '${isPaid ? "Belum Bayar" : "Sudah Bayar"}')"
+                ${isCancelled ? "disabled" : ""}
+                class="px-3 py-1.5 rounded-xl text-xs font-bold ${isCancelled ? "bg-slate-200 text-slate-400 cursor-not-allowed" : isPaid ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-blue-600 hover:bg-blue-700 text-white"}"
+              >
+                <i class="fa-solid fa-wallet"></i> ${isPaid ? "Sudah Bayar" : "Konfirmasi Sudah Bayar"}
+              </button>
               <button
                 onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')"
                 ${disableCook ? "disabled" : ""}
@@ -1070,6 +1124,18 @@
       `).join("");
     }
 
+    async function confirmPaymentStatus(orderId, statusBayar) {
+      const order = appState.orders.find(o => o.orderId === orderId);
+      if (order) order.statusBayar = statusBayar;
+      renderKasirDashboard();
+
+      if (GAS_URL) {
+        await apiCall("updatePaymentStatus", { orderId, statusBayar });
+      } else {
+        localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
+      }
+    }
+
     async function changeOrderStatus(orderId, status) {
       const order = appState.orders.find(o => o.orderId === orderId);
       if (order) order.status = status;
@@ -1107,7 +1173,7 @@
           <p>Tgl: ${o.timestamp}</p>
           <p>Plg: ${o.pelanggan} (${o.meja})</p>
           <p>HP: ${o.noHp || '-'}</p>
-          <p>Byr: ${o.metodeBayar}</p>
+          <p>Byr: ${o.metodeBayar} (${o.statusBayar || 'Belum Bayar'})</p>
         </div>
         <div class="py-1 border-b border-dashed border-slate-400 space-y-1">
           ${o.items.map(i => `
