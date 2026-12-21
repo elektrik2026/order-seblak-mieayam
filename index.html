@@ -44,12 +44,12 @@
     }
     /* Animasi Notifikasi Masuk */
     @keyframes pulseRing {
-      0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(255, 46, 0, 0.7); }
-      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(255, 46, 0, 0); }
-      100% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(255, 46, 0, 0); }
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 46, 0, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(255, 46, 0, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 46, 0, 0); }
     }
     .notif-pulse {
-      animation: pulseRing 1.4s infinite;
+      animation: pulseRing 1.5s infinite;
     }
     /* Styling Khusus Cetak Struk Thermal 58mm / 80mm */
     @media print {
@@ -104,7 +104,7 @@
     </div>
   </header>
 
-  <!-- BANNER SETUP URL APPS SCRIPT -->
+  <!-- BANNER SETUP URL APPS SCRIPT (Muncul jika URL belum diisi) -->
   <div id="setupBanner" class="hidden bg-yellow-300 border-b-2 border-orange-500 text-slate-900 px-4 py-2.5 text-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 font-semibold">
@@ -124,6 +124,7 @@
     <!-- 1. VIEW PELANGGAN                                         -->
     <!-- ========================================================= -->
     <section id="view-pelanggan" class="space-y-6">
+      <!-- Sub-Navigasi Pelanggan: Menu vs Status Pesanan -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl shadow-sm border border-orange-100">
         <div class="flex flex-wrap gap-2" id="categoryFilterBar">
           <button onclick="filterMenuCategory('Semua')" class="cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white shadow">Semua Menu</button>
@@ -139,7 +140,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <!-- KATALOG MENU (2 Kolom) -->
         <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5" id="customerMenuGrid">
-          <!-- Diisi JS -->
+          <!-- Diisi via JavaScript -->
         </div>
 
         <!-- KERANJANG & CHECKOUT PELANGGAN (1 Kolom Sticky) -->
@@ -151,44 +152,32 @@
             <span id="cartCountBadge" class="bg-orange-100 text-orange-700 text-xs font-extrabold px-2.5 py-1 rounded-full">0 Item</span>
           </div>
 
-          <!-- DAFTAR ITEM DI KERANJANG (DENGAN CATATAN PER MENU) -->
-          <div id="cartItemsContainer" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+          <div id="cartItemsContainer" class="space-y-3 max-h-64 overflow-y-auto pr-1">
             <p class="text-center text-slate-400 text-sm py-8">Belum ada menu dipilih. Yuk pilih seblak atau mie ayam favoritmu!</p>
           </div>
 
           <div class="border-t border-dashed border-orange-200 pt-3 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pemesan *</label>
                 <input type="text" id="custName" placeholder="Contoh: Budi" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500">
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">No. HP / WhatsApp *</label>
-                <input type="tel" id="custPhone" placeholder="0812xxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500">
+                <label class="block text-xs font-bold text-slate-600 mb-1">No. Meja / Tipe *</label>
+                <input type="text" id="custTable" placeholder="Meja 05 / Bungkus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500">
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Pilih No. Meja / Tipe Pesanan *</label>
-              <select id="custTable" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:border-orange-500">
-                <!-- Diisi dinamis -->
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Keseluruhan Pesanan (Opsional)</label>
-              <input type="text" id="custNotes" placeholder="Contoh: Antar bersamaan / alat makan lengkap" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Tambahan (Level Pedas / Topping)</label>
+              <textarea id="custNotes" rows="2" placeholder="Contoh: Seblak level 3, mie ayam tanpa daun bawang, kuah dipisah..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500"></textarea>
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran *</label>
-              <select id="custPayment" onchange="renderPaymentInstruction()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500">
-                <!-- Diisi dinamis -->
+              <select id="custPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500">
+                <!-- Diisi dinamis dari Settings -->
               </select>
-            </div>
-
-            <div id="paymentInstructionBox" class="hidden bg-gradient-to-br from-amber-50 to-orange-50 border border-orange-200 rounded-2xl p-3.5 space-y-2.5 text-xs">
-              <!-- Diisi dinamis -->
             </div>
 
             <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-2xl flex items-center justify-between border border-orange-200">
@@ -208,18 +197,13 @@
     <!-- 2. VIEW KASIR                                             -->
     <!-- ========================================================= -->
     <section id="view-kasir" class="hidden space-y-6">
-      <!-- TOP BAR KASIR -->
+      <!-- TOP BAR KASIR: Suara Notifikasi & Filter Pendapatan -->
       <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span> Dashboard Kasir & Dapur
           </h2>
-          <p class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-            <span>Sinkronisasi Real-Time aktif (cek otomatis setiap 2.5 detik).</span>
-            <span id="realtimeSyncIndicator" class="inline-flex items-center gap-1 text-emerald-600 font-bold">
-              <i class="fa-solid fa-bolt"></i> LIVE
-            </span>
-          </p>
+          <p class="text-xs text-slate-500">Auto-refresh pesanan setiap 10 detik. Pastikan suara aktif untuk notifikasi pesanan masuk.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="toggleAudioMonitor()" id="btnAudioToggle" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow flex items-center gap-2">
@@ -237,34 +221,28 @@
         </div>
       </div>
 
-      <!-- DASHBOARD PENDAPATAN DENGAN FILTER HARIAN / BULANAN / TAHUNAN / SEMUA -->
+      <!-- DASHBOARD PENDAPATAN DENGAN FILTER HARIAN / BULANAN / TAHUNAN -->
       <div class="bg-gradient-to-br from-[#FF2E00] via-[#FF5E00] to-[#FF9900] rounded-3xl p-6 text-white shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-chart-line"></i> Ringkasan Pendapatan & Transaksi
+            <i class="fa-solid fa-chart-line"></i> Ringkasan Pendapatan
           </h3>
           <div class="flex flex-wrap items-center gap-2 bg-black/20 p-1.5 rounded-xl">
             <button onclick="setRevenueFilter('harian')" id="rev-btn-harian" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#FF2E00]">Harian</button>
             <button onclick="setRevenueFilter('bulanan')" id="rev-btn-bulanan" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10">Bulanan</button>
             <button onclick="setRevenueFilter('tahunan')" id="rev-btn-tahunan" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10">Tahunan</button>
-            <button onclick="setRevenueFilter('semua')" id="rev-btn-semua" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10">Semua</button>
             <input type="date" id="revDatePicker" onchange="renderKasirDashboard()" class="px-2 py-1 rounded-lg text-xs text-slate-800 font-bold">
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20">
             <p class="text-xs text-yellow-100 font-semibold uppercase">Total Pendapatan (<span id="revPeriodLabel">Hari Ini</span>)</p>
             <p id="statTotalRevenue" class="text-2xl md:text-3xl font-extrabold mt-1">Rp 0</p>
-            <p id="statPaidBreakdown" class="text-[11px] text-emerald-200 font-semibold mt-1">Lunas: Rp 0</p>
           </div>
           <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20">
             <p class="text-xs text-yellow-100 font-semibold uppercase">Jumlah Transaksi</p>
             <p id="statTotalOrders" class="text-2xl md:text-3xl font-extrabold mt-1">0 Pesanan</p>
-          </div>
-          <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20">
-            <p class="text-xs text-yellow-100 font-semibold uppercase">Sudah Dibayar</p>
-            <p id="statPaidCount" class="text-2xl md:text-3xl font-extrabold mt-1 text-emerald-200">0 Lunas</p>
           </div>
           <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20">
             <p class="text-xs text-yellow-100 font-semibold uppercase">Pesanan Aktif / Baru</p>
@@ -273,6 +251,7 @@
         </div>
       </div>
 
+      <!-- TAB KASIR: ANTREAN PESANAN vs ATUR STOK MENU -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- DAFTAR PESANAN MASUK (2 Kolom) -->
         <div class="lg:col-span-2 space-y-4">
@@ -284,7 +263,7 @@
           </div>
         </div>
 
-        <!-- KONTROL KETERSEDIAAN MENU -->
+        <!-- KONTROL KETERSEDIAAN MENU (TERSEDIA / HABIS) -->
         <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 space-y-4 h-fit">
           <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
             <i class="fa-solid fa-toggle-on text-emerald-500"></i> Atur Stok Menu (Tersedia / Habis)
@@ -303,7 +282,7 @@
       <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-[#FF2E00]">Panel Kontrol Admin & Kustomisasi</h2>
-          <p class="text-xs text-slate-500">Atur identitas usaha, logo, rekening/e-wallet/QRIS, daftar meja, password, suara notifikasi, dan menu.</p>
+          <p class="text-xs text-slate-500">Atur identitas usaha, logo, password akses, teks suara notifikasi, serta kelola katalog menu.</p>
         </div>
         <button onclick="logoutRole()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-100 text-red-600 hover:bg-red-200">
           <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
@@ -311,6 +290,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- FORM PENGATURAN TOKO, PASSWORD & SUARA NOTIFIKASI -->
         <div class="bg-white rounded-3xl p-6 shadow-md border border-orange-100 space-y-4 h-fit">
           <h3 class="text-lg font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
             <i class="fa-solid fa-store text-orange-500"></i> Pengaturan Usaha & Sistem
@@ -340,46 +320,6 @@
             </div>
           </div>
 
-          <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 space-y-3">
-            <p class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
-              <i class="fa-solid fa-wallet"></i> Pengaturan Pembayaran, Rekening & QRIS
-            </p>
-
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Pilihan Metode Pembayaran (Pisahkan koma)</label>
-              <input type="text" id="admPaymentMethods" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white">
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor Rekening Bank</label>
-              <textarea id="admBankInfo" rows="2" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor E-Wallet (DANA / GoPay / OVO / ShopeePay)</label>
-              <textarea id="admEwalletInfo" rows="2" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Gambar QRIS Toko</label>
-              <div class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-xl border border-emerald-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
-                  <img id="admQrisPreview" src="" alt="QRIS" class="w-full h-full object-contain hidden">
-                  <span id="admQrisPlaceholder" class="text-[10px] text-slate-400 text-center px-1">Belum ada QRIS</span>
-                </div>
-                <div class="space-y-1">
-                  <input type="file" accept="image/*" onchange="handleImageUpload(event, 'qris')" class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold">
-                  <button type="button" onclick="clearQrisImage()" class="text-[11px] text-red-600 hover:underline block">Hapus Gambar QRIS</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Daftar Pilihan No. Meja Pelanggan (Pisahkan dengan koma)</label>
-            <textarea id="admTableOptions" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
-          </div>
-
           <div class="bg-yellow-50 p-3 rounded-2xl border border-yellow-200 space-y-2">
             <label class="block text-xs font-bold text-orange-800">
               <i class="fa-solid fa-volume-high"></i> Custom Kalimat Suara Notifikasi Kasir
@@ -388,6 +328,11 @@
             <button type="button" onclick="previewAdminVoice()" class="text-xs font-bold text-orange-600 hover:underline">
               ▶ Dengarkan Pratinjau Suara
             </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran (Pisahkan dengan koma)</label>
+            <input type="text" id="admPaymentMethods" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-2 border-t">
@@ -406,6 +351,7 @@
           </button>
         </div>
 
+        <!-- KELOLA MENU (TAMBAH / EDIT / UPLOAD GAMBAR HD AUTO-FIT) -->
         <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-md border border-orange-100 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -426,7 +372,7 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- MODALS                                                    -->
+  <!-- MODALS (LOGIN, FORM MENU HD CROPPER, TRACKER, STRUK, APPS SCRIPT URL) -->
   <!-- ========================================================= -->
 
   <!-- MODAL LOGIN KASIR / ADMIN -->
@@ -447,7 +393,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT MENU -->
+  <!-- MODAL TAMBAH / EDIT MENU DENGAN SMART IMAGE HD PROCESSOR -->
   <div id="menuFormModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4 my-8">
       <div class="flex items-center justify-between border-b pb-2">
@@ -483,6 +429,7 @@
         <textarea id="menuDescInput" rows="2" placeholder="Isian lengkap dengan bumbu kencur pilihan..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
       </div>
 
+      <!-- UPLOAD GAMBAR RESOLUSI TINGGI & AUTO-FIT 4:3 -->
       <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200 space-y-2">
         <div class="flex items-center justify-between">
           <label class="text-xs font-bold text-orange-800">Foto Menu (HD Auto-Fit Bingkai 4:3 Anti-Pecah)</label>
@@ -511,16 +458,6 @@
       <div id="customerOrderStatusList" class="space-y-3 overflow-y-auto flex-1 pr-1">
         <!-- Diisi JS -->
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL ZOOM GAMBAR QRIS PELANGGAN -->
-  <div id="qrisZoomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('qrisZoomModal')">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center space-y-3" onclick="event.stopPropagation()">
-      <h3 class="text-lg font-bold text-slate-800">Scan QRIS Pembayaran</h3>
-      <img id="qrisZoomImg" src="" alt="QRIS Full" class="w-full max-h-80 object-contain rounded-xl border p-2 bg-white">
-      <p id="qrisZoomTotal" class="text-base font-extrabold text-[#FF2E00]">Total: Rp 0</p>
-      <button onclick="closeModal('qrisZoomModal')" class="w-full py-2.5 rounded-xl bg-slate-800 text-white font-bold text-sm">Tutup</button>
     </div>
   </div>
 
@@ -557,37 +494,11 @@
   <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
     // =========================================================================
-    // KONFIGURASI URL APPS SCRIPT
+    // KONFIGURASI URL APPS SCRIPT (Bisa diisi langsung di sini sebelum push GitHub)
     // =========================================================================
     const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx9pwW09pWUSEPXvgosrBfb2aNuFh1RWoBWBebY9lzz6jq7KZAJGrUTqPgeGCk-rFc0XQ/exec"; // <-- TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI
 
     let GAS_URL = localStorage.getItem("seblak_gas_url") || DEFAULT_GAS_WEBAPP_URL;
-
-    // BroadcastChannel untuk sinkronisasi instan antar-tab di perangkat yang sama
-    const orderChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("seblak_pos_channel") : null;
-
-    // Helper tanggal lokal YYYY-MM-DD (WIB / timezone perangkat)
-    function getLocalTodayStr() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function normalizeDateKey(raw) {
-      if (!raw) return "";
-      const s = String(raw).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const parsed = new Date(s);
-      if (!isNaN(parsed.getTime())) {
-        const yyyy = parsed.getFullYear();
-        const mm = String(parsed.getMonth() + 1).padStart(2, "0");
-        const dd = String(parsed.getDate()).padStart(2, "0");
-        return `${yyyy}-${mm}-${dd}`;
-      }
-      return s;
-    }
 
     // STATE APLIKASI
     let appState = {
@@ -598,12 +509,7 @@
         store_phone: "0812-3456-7890",
         store_logo: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&q=80",
         notif_voice_text: "Pesanan masuk diterima",
-        payment_methods: "Tunai (Kasir), QRIS, Transfer Bank, E-Wallet (DANA / GoPay / OVO)",
-        bank_info: "BCA: 1234567890 a.n. Seblak Juara
-BRI: 0987654321 a.n. Seblak Juara",
-        ewallet_info: "DANA / GoPay / OVO / ShopeePay: 0812-3456-7890 a.n. Seblak Juara",
-        qris_image: "",
-        table_options: "Meja 01, Meja 02, Meja 03, Meja 04, Meja 05, Meja 06, Meja 07, Meja 08, Meja 09, Meja 10, Bungkus / Take Away, Delivery / Ojol",
+        payment_methods: "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay",
         kasir_password: "kasir123",
         admin_password: "admin123"
       },
@@ -622,18 +528,15 @@ BRI: 0987654321 a.n. Seblak Juara",
       authenticatedRole: null,
       pendingTargetRole: null,
       audioEnabled: true,
-      knownOrderIds: new Set(),
-      initialOrdersLoaded: false,
-      isPollingOrders: false
+      knownOrderIds: new Set()
     };
 
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
+    // INISIALISASI SAAT HALAMAN DIMUAT
     window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("revDatePicker").value = getLocalTodayStr();
-
-      // Buka kunci audio SpeechSynthesis pada interaksi klik pertama di halaman
-      document.body.addEventListener("click", unlockSpeechEngine, { once: true });
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("revDatePicker").value = today;
 
       if (!GAS_URL) {
         document.getElementById("setupBanner").classList.remove("hidden");
@@ -643,53 +546,22 @@ BRI: 0987654321 a.n. Seblak Juara",
         fetchAllData(false);
       }
 
-      // Polling Real-Time cepat setiap 2.5 detik khusus mengecek pesanan masuk baru
-      setInterval(() => {
-        if (GAS_URL) pollOrdersFast();
-      }, 2500);
-
-      // Sinkronisasi penuh menu & settings setiap 20 detik
+      // Polling otomatis setiap 10 detik untuk mengecek pesanan baru & update status
       setInterval(() => {
         if (GAS_URL) fetchAllData(false);
-      }, 20000);
-
-      // Dengarkan sinyal real-time antar tab browser
-      if (orderChannel) {
-        orderChannel.onmessage = (ev) => {
-          if (ev.data && ev.data.type === "NEW_ORDER") {
-            if (GAS_URL) pollOrdersFast();
-            else {
-              loadLocalDemoOrders();
-              if (appState.audioEnabled) triggerVoiceNotification();
-              renderAll();
-            }
-          }
-        };
-      }
+      }, 10000);
     });
-
-    function unlockSpeechEngine() {
-      if (!("speechSynthesis" in window)) return;
-      const silent = new SpeechSynthesisUtterance("");
-      silent.volume = 0;
-      window.speechSynthesis.speak(silent);
-    }
 
     function loadLocalDemoOrders() {
       const saved = localStorage.getItem("seblak_demo_orders");
       if (saved) {
-        appState.orders = JSON.parse(saved).map(o => ({
-          ...o,
-          tanggal: normalizeDateKey(o.tanggal),
-          statusBayar: o.statusBayar || "Belum Bayar"
-        }));
+        appState.orders = JSON.parse(saved);
         appState.orders.forEach(o => appState.knownOrderIds.add(o.orderId));
-        appState.initialOrdersLoaded = true;
       }
     }
 
     // =========================================================================
-    // KOMUNIKASI API GOOGLE APPS SCRIPT (FULL & FAST POLLING)
+    // KOMUNIKASI API GOOGLE APPS SCRIPT
     // =========================================================================
     async function apiCall(action, payload = {}) {
       if (!GAS_URL) return null;
@@ -701,56 +573,24 @@ BRI: 0987654321 a.n. Seblak Juara",
       return await res.json();
     }
 
-    function processIncomingOrders(rawOrders) {
-      const normalized = (rawOrders || []).map(o => ({
-        ...o,
-        tanggal: normalizeDateKey(o.tanggal || o.timestamp),
-        statusBayar: o.statusBayar || "Belum Bayar"
-      }));
-
-      if (appState.initialOrdersLoaded) {
-        const hasBrandNew = normalized.some(
-          o => !appState.knownOrderIds.has(o.orderId) && o.status === "Menunggu Konfirmasi"
-        );
-        if (hasBrandNew && appState.audioEnabled) {
-          triggerVoiceNotification();
-        }
-      }
-
-      normalized.forEach(o => appState.knownOrderIds.add(o.orderId));
-      appState.orders = normalized;
-      appState.initialOrdersLoaded = true;
-    }
-
-    async function pollOrdersFast() {
-      if (appState.isPollingOrders || !GAS_URL) return;
-      appState.isPollingOrders = true;
-      try {
-        const res = await fetch(`${GAS_URL}?action=getOrdersOnly&_t=${Date.now()}`);
-        const data = await res.json();
-        if (data.status === "success") {
-          processIncomingOrders(data.orders);
-          applyStoreBranding();
-          renderKasirDashboard();
-          if (!document.getElementById("orderTrackerModal").classList.contains("hidden")) {
-            renderOrderTrackerList();
-          }
-        }
-      } catch (e) {
-        // Abaikan error jaringan sesaat saat polling cepat
-      } finally {
-        appState.isPollingOrders = false;
-      }
-    }
-
     async function fetchAllData(manual = false) {
       try {
-        const res = await fetch(`${GAS_URL}?action=getInitialData&_t=${Date.now()}`);
+        const res = await fetch(`${GAS_URL}?action=getInitialData`);
         const data = await res.json();
         if (data.status === "success") {
           appState.settings = { ...appState.settings, ...data.settings };
           appState.menus = data.menus;
-          processIncomingOrders(data.orders);
+          
+          // Cek pesanan masuk baru untuk memicu suara notifikasi di Kasir
+          const newOrders = data.orders || [];
+          if (appState.knownOrderIds.size > 0) {
+            const hasBrandNew = newOrders.some(o => !appState.knownOrderIds.has(o.orderId) && o.status === "Menunggu Konfirmasi");
+            if (hasBrandNew && appState.audioEnabled) {
+              triggerVoiceNotification();
+            }
+          }
+          newOrders.forEach(o => appState.knownOrderIds.add(o.orderId));
+          appState.orders = newOrders;
           renderAll();
         }
       } catch (err) {
@@ -773,20 +613,9 @@ BRI: 0987654321 a.n. Seblak Juara",
       document.getElementById("navStoreTagline").textContent = s.store_tagline;
       if (s.store_logo) document.getElementById("navStoreLogo").src = s.store_logo;
 
-      const tableSelect = document.getElementById("custTable");
-      const currentTable = tableSelect.value;
-      const tables = (s.table_options || "Meja 01, Meja 02, Meja 03, Bungkus / Take Away")
-        .split(",").map(t => t.trim()).filter(Boolean);
-      tableSelect.innerHTML = `<option value="">-- Pilih Nomor Meja / Tipe --</option>` +
-        tables.map(t => `<option value="${t}" ${t === currentTable ? 'selected' : ''}>${t}</option>`).join("");
-
       const paySelect = document.getElementById("custPayment");
-      const currentPay = paySelect.value;
-      const methods = (s.payment_methods || "Tunai (Kasir), QRIS, Transfer Bank, E-Wallet")
-        .split(",").map(m => m.trim()).filter(Boolean);
-      paySelect.innerHTML = methods.map(m => `<option value="${m}" ${m === currentPay ? 'selected' : ''}>${m}</option>`).join("");
-
-      renderPaymentInstruction();
+      const methods = (s.payment_methods || "Tunai (Kasir), QRIS").split(",").map(m => m.trim()).filter(Boolean);
+      paySelect.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
 
       const pendingCount = appState.orders.filter(o => o.status === "Menunggu Konfirmasi" || o.status === "Sedang Dimasak").length;
       const badge = document.getElementById("kasirBadgeCount");
@@ -796,71 +625,6 @@ BRI: 0987654321 a.n. Seblak Juara",
       } else {
         badge.classList.add("hidden");
       }
-    }
-
-    function renderPaymentInstruction() {
-      const selected = (document.getElementById("custPayment").value || "").toLowerCase();
-      const box = document.getElementById("paymentInstructionBox");
-      const s = appState.settings;
-      let html = "";
-
-      if (selected.includes("qris")) {
-        html += `<p class="font-extrabold text-orange-800 flex items-center gap-1.5"><i class="fa-solid fa-qrcode"></i> Scan QRIS Pembayaran:</p>`;
-        if (s.qris_image) {
-          html += `
-            <div class="bg-white p-2.5 rounded-xl border border-orange-200 text-center space-y-1.5">
-              <img src="${s.qris_image}" alt="QRIS Toko" onclick="openQrisZoom()" class="w-40 h-40 mx-auto object-contain cursor-pointer rounded-lg hover:scale-105 transition">
-              <button type="button" onclick="openQrisZoom()" class="text-[11px] font-bold text-[#FF2E00] underline">
-                <i class="fa-solid fa-magnifying-glass-plus"></i> Perbesar Gambar QRIS
-              </button>
-            </div>
-          `;
-        } else {
-          html += `<p class="text-slate-600 italic">Silakan scan kode QRIS yang tersedia di meja kasir.</p>`;
-        }
-      } else if (selected.includes("transfer") || selected.includes("bank")) {
-        html += `<p class="font-extrabold text-orange-800 flex items-center gap-1.5"><i class="fa-solid fa-building-columns"></i> Rekening Transfer Bank:</p>`;
-        if (s.bank_info) {
-          html += `
-            <div class="bg-white p-2.5 rounded-xl border border-orange-200 font-mono text-[11px] text-slate-800 whitespace-pre-line flex items-start justify-between gap-2">
-              <span>${s.bank_info}</span>
-              <button type="button" onclick="copyTextToClipboard(\`${s.bank_info.replace(/`/g, '')}\`)" class="px-2 py-1 rounded bg-orange-100 text-orange-700 font-sans font-bold text-[10px] shrink-0">Salin</button>
-            </div>
-          `;
-        }
-      } else if (selected.includes("wallet") || selected.includes("dana") || selected.includes("gopay") || selected.includes("ovo") || selected.includes("shopeepay")) {
-        html += `<p class="font-extrabold text-orange-800 flex items-center gap-1.5"><i class="fa-solid fa-mobile-screen-button"></i> Nomor E-Wallet Tujuan:</p>`;
-        if (s.ewallet_info) {
-          html += `
-            <div class="bg-white p-2.5 rounded-xl border border-orange-200 font-mono text-[11px] text-slate-800 whitespace-pre-line flex items-start justify-between gap-2">
-              <span>${s.ewallet_info}</span>
-              <button type="button" onclick="copyTextToClipboard(\`${s.ewallet_info.replace(/`/g, '')}\`)" class="px-2 py-1 rounded bg-orange-100 text-orange-700 font-sans font-bold text-[10px] shrink-0">Salin</button>
-            </div>
-          `;
-        }
-      } else if (selected.includes("tunai") || selected.includes("cash")) {
-        html += `<p class="font-semibold text-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> Silakan melakukan pembayaran tunai langsung di meja kasir.</p>`;
-      }
-
-      if (html) {
-        box.innerHTML = html;
-        box.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden");
-      }
-    }
-
-    function copyTextToClipboard(text) {
-      navigator.clipboard.writeText(text);
-      alert("Nomor rekening / E-Wallet berhasil disalin!");
-    }
-
-    function openQrisZoom() {
-      const s = appState.settings;
-      if (!s.qris_image) return;
-      document.getElementById("qrisZoomImg").src = s.qris_image;
-      document.getElementById("qrisZoomTotal").textContent = "Total Bayar: " + document.getElementById("cartTotalAmount").textContent;
-      document.getElementById("qrisZoomModal").classList.remove("hidden");
     }
 
     // =========================================================================
@@ -898,6 +662,7 @@ BRI: 0987654321 a.n. Seblak Juara",
           alert(res?.message || "Password salah!");
         }
       } else {
+        // Mode Demo Lokal
         const valid = (role === "kasir" && password === appState.settings.kasir_password) ||
                       (role === "admin" && password === appState.settings.admin_password);
         if (valid) {
@@ -920,10 +685,6 @@ BRI: 0987654321 a.n. Seblak Juara",
           btn.className = "role-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition flex items-center gap-1.5 text-white hover:bg-white/15";
         }
       });
-      if (role === "kasir") {
-        unlockSpeechEngine();
-        renderKasirDashboard();
-      }
     }
 
     function logoutRole() {
@@ -932,7 +693,7 @@ BRI: 0987654321 a.n. Seblak Juara",
     }
 
     // =========================================================================
-    // LOGIKA PELANGGAN (TOMBOL + TAMBAH BERUBAH JADI STEPPER ANGKA 1 & CATATAN PER MENU)
+    // LOGIKA PELANGGAN (KATALOG, KERANJANG, ORDER, TRACKER STATUS)
     // =========================================================================
     function filterMenuCategory(cat) {
       appState.selectedCategory = cat;
@@ -952,52 +713,32 @@ BRI: 0987654321 a.n. Seblak Juara",
         ? appState.menus
         : appState.menus.filter(m => m.kategori === appState.selectedCategory);
 
-      grid.innerHTML = filtered.map(m => {
-        const inCart = appState.cart.find(c => c.id === m.id);
-        const qty = inCart ? inCart.qty : 0;
-
-        // Jika qty > 0, tombol "+ Tambah" otomatis berubah menjadi kontrol stepper [- 1 +]
-        const actionHtml = !m.tersedia
-          ? `<button disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed">Habis</button>`
-          : qty > 0
-            ? `<div class="flex items-center gap-2 bg-orange-50 border-2 border-[#FF2E00] rounded-xl px-2 py-1 shadow-sm">
-                <button onclick="updateCartQty('${m.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-[#FF2E00] font-extrabold text-sm hover:bg-orange-100 transition">-</button>
-                <span class="min-w-[24px] text-center font-extrabold text-sm text-slate-900">${qty}</span>
-                <button onclick="updateCartQty('${m.id}', 1)" class="w-7 h-7 rounded-lg bg-[#FF2E00] text-white font-extrabold text-sm hover:bg-[#d92600] transition">+</button>
-              </div>`
-            : `<button onclick="addToCart('${m.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white hover:shadow-lg active:scale-95 transition">
-                <i class="fa-solid fa-plus"></i> Tambah
-              </button>`;
-
-        return `
-          <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md border ${qty > 0 ? 'border-[#FF2E00] ring-2 ring-orange-200' : 'border-orange-100'} flex flex-col justify-between ${!m.tersedia ? 'opacity-70 grayscale' : ''}">
-            <div>
-              <div class="menu-img-frame">
-                <img src="${m.gambar}" alt="${m.nama}" loading="lazy">
-                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">
-                  ${m.kategori}
-                </span>
-                ${qty > 0 ? `
-                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#FF2E00] text-white shadow">
-                    Dipilih: ${qty}
-                  </span>` : ''}
-                ${!m.tersedia ? `
-                  <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
-                    <span class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm tracking-wider -rotate-6 border-2 border-white">HABIS</span>
-                  </div>` : ''}
-              </div>
-              <div class="p-4 space-y-1.5">
-                <h3 class="text-lg font-bold text-slate-800 leading-snug">${m.nama}</h3>
-                <p class="text-xs text-slate-500 line-clamp-2">${m.deskripsi || ''}</p>
-              </div>
+      grid.innerHTML = filtered.map(m => `
+        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md border border-orange-100 flex flex-col justify-between ${!m.tersedia ? 'opacity-70 grayscale' : ''}">
+          <div>
+            <div class="menu-img-frame">
+              <img src="${m.gambar}" alt="${m.nama}" loading="lazy">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">
+                ${m.kategori}
+              </span>
+              ${!m.tersedia ? `
+                <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+                  <span class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm tracking-wider -rotate-6 border-2 border-white">HABIS</span>
+                </div>` : ''}
             </div>
-            <div class="px-4 pb-4 pt-2 flex items-center justify-between">
-              <span class="text-lg font-extrabold text-[#FF2E00]">${formatRupiah(m.harga)}</span>
-              ${actionHtml}
+            <div class="p-4 space-y-1.5">
+              <h3 class="text-lg font-bold text-slate-800 leading-snug">${m.nama}</h3>
+              <p class="text-xs text-slate-500 line-clamp-2">${m.deskripsi || ''}</p>
             </div>
           </div>
-        `;
-      }).join("");
+          <div class="px-4 pb-4 pt-2 flex items-center justify-between">
+            <span class="text-lg font-extrabold text-[#FF2E00]">${formatRupiah(m.harga)}</span>
+            <button onclick="addToCart('${m.id}')" ${!m.tersedia ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold ${m.tersedia ? 'bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white hover:shadow-lg active:scale-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} transition">
+              <i class="fa-solid fa-plus"></i> Tambah
+            </button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function addToCart(menuId) {
@@ -1007,9 +748,8 @@ BRI: 0987654321 a.n. Seblak Juara",
       if (existing) {
         existing.qty += 1;
       } else {
-        appState.cart.push({ id: menu.id, nama: menu.nama, harga: menu.harga, qty: 1, note: "" });
+        appState.cart.push({ id: menu.id, nama: menu.nama, harga: menu.harga, qty: 1 });
       }
-      renderCustomerMenu();
       renderCart();
     }
 
@@ -1018,13 +758,7 @@ BRI: 0987654321 a.n. Seblak Juara",
       if (idx === -1) return;
       appState.cart[idx].qty += delta;
       if (appState.cart[idx].qty <= 0) appState.cart.splice(idx, 1);
-      renderCustomerMenu();
       renderCart();
-    }
-
-    function updateCartItemNote(menuId, value) {
-      const item = appState.cart.find(c => c.id === menuId);
-      if (item) item.note = value;
     }
 
     function renderCart() {
@@ -1041,27 +775,15 @@ BRI: 0987654321 a.n. Seblak Juara",
       }
 
       container.innerHTML = appState.cart.map(item => `
-        <div class="bg-orange-50/80 p-3 rounded-2xl border border-orange-200 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="pr-2">
-              <p class="text-xs font-extrabold text-slate-800">${item.nama}</p>
-              <p class="text-xs font-bold text-[#FF2E00]">${formatRupiah(item.harga * item.qty)}</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-bold text-orange-600">-</button>
-              <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
-              <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-[#FF2E00] text-white font-bold">+</button>
-            </div>
+        <div class="flex items-center justify-between bg-orange-50/70 p-2.5 rounded-2xl border border-orange-100">
+          <div class="pr-2">
+            <p class="text-xs font-bold text-slate-800">${item.nama}</p>
+            <p class="text-xs font-semibold text-[#FF2E00]">${formatRupiah(item.harga * item.qty)}</p>
           </div>
-          <!-- CATATAN TAMBAHAN LANGSUNG MUNCUL DI SETIAP MENU YANG DIPILIH -->
-          <div>
-            <input
-              type="text"
-              value="${(item.note || '').replace(/"/g, '&quot;')}"
-              oninput="updateCartItemNote('${item.id}', this.value)"
-              placeholder="Catatan ${item.nama} (cth: Pedas level 3, tanpa sayur)..."
-              class="w-full px-2.5 py-1.5 rounded-xl border border-orange-200 bg-white text-[11px] text-slate-700 focus:outline-none focus:border-[#FF2E00]"
-            >
+          <div class="flex items-center gap-1.5">
+            <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-bold text-orange-600">-</button>
+            <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-[#FF2E00] text-white font-bold">+</button>
           </div>
         </div>
       `).join("");
@@ -1070,82 +792,48 @@ BRI: 0987654321 a.n. Seblak Juara",
     async function submitCustomerOrder() {
       if (appState.cart.length === 0) return alert("Keranjang masih kosong!");
       const pelanggan = document.getElementById("custName").value.trim();
-      const noHp = document.getElementById("custPhone").value.trim();
       const meja = document.getElementById("custTable").value.trim();
-
-      if (!pelanggan) return alert("Harap isi Nama Pemesan!");
-      if (!noHp) return alert("Harap isi Nomor HP / WhatsApp Pelanggan!");
-      if (!meja) return alert("Harap pilih Nomor Meja / Tipe Pesanan!");
+      if (!pelanggan || !meja) return alert("Harap isi Nama Pemesan dan Nomor Meja / Bungkus!");
 
       const btn = document.getElementById("btnSubmitOrder");
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim Pesanan...`;
 
-      // Gabungkan catatan per item menu + catatan keseluruhan agar tampil jelas di Kasir & Struk
-      const itemNotesSummary = appState.cart
-        .filter(c => c.note && c.note.trim() !== "")
-        .map(c => `${c.nama}: ${c.note.trim()}`);
-      const generalNote = document.getElementById("custNotes").value.trim();
-      if (generalNote) itemNotesSummary.push(`Umum: ${generalNote}`);
-      const combinedNotes = itemNotesSummary.length > 0 ? itemNotesSummary.join(" | ") : "-";
-
       const payload = {
         pelanggan,
-        noHp,
         meja,
-        items: appState.cart.map(c => ({
-          id: c.id,
-          nama: c.nama,
-          harga: c.harga,
-          qty: c.qty,
-          note: (c.note || "").trim()
-        })),
+        items: [...appState.cart],
         total: appState.cart.reduce((s, c) => s + (c.harga * c.qty), 0),
         metodeBayar: document.getElementById("custPayment").value,
-        catatan: combinedNotes
+        catatan: document.getElementById("custNotes").value.trim() || "-"
       };
 
       if (GAS_URL) {
         const res = await apiCall("createOrder", payload);
         if (res && res.status === "success") {
           saveMyOrderHistory(res.orderId);
-          // Optimistic insert agar langsung terhitung tanpa menunggu delay
-          const localObj = {
-            orderId: res.orderId,
-            timestamp: res.timestamp,
-            tanggal: res.tanggal || getLocalTodayStr(),
-            ...payload,
-            status: "Menunggu Konfirmasi",
-            statusBayar: "Belum Bayar"
-          };
-          appState.knownOrderIds.add(res.orderId);
-          appState.orders.unshift(localObj);
-          if (orderChannel) orderChannel.postMessage({ type: "NEW_ORDER", orderId: res.orderId });
-          await pollOrdersFast();
+          await fetchAllData(false);
         }
       } else {
+        // Demo lokal
         const now = new Date();
         const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
         const newOrder = {
           orderId,
           timestamp: now.toLocaleString("id-ID"),
-          tanggal: getLocalTodayStr(),
+          tanggal: now.toISOString().split("T")[0],
           ...payload,
-          status: "Menunggu Konfirmasi",
-          statusBayar: "Belum Bayar"
+          status: "Menunggu Konfirmasi"
         };
         appState.orders.unshift(newOrder);
-        appState.knownOrderIds.add(orderId);
         localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
         saveMyOrderHistory(orderId);
-        if (orderChannel) orderChannel.postMessage({ type: "NEW_ORDER", orderId });
         if (appState.audioEnabled) triggerVoiceNotification();
         renderAll();
       }
 
       appState.cart = [];
       document.getElementById("custNotes").value = "";
-      renderCustomerMenu();
       renderCart();
       btn.disabled = false;
       btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pesanan Sekarang`;
@@ -1159,11 +847,6 @@ BRI: 0987654321 a.n. Seblak Juara",
     }
 
     function openOrderTrackerModal() {
-      renderOrderTrackerList();
-      document.getElementById("orderTrackerModal").classList.remove("hidden");
-    }
-
-    function renderOrderTrackerList() {
       const myIds = JSON.parse(localStorage.getItem("my_seblak_orders") || "[]");
       const container = document.getElementById("customerOrderStatusList");
       const matched = appState.orders.filter(o => myIds.includes(o.orderId));
@@ -1175,22 +858,15 @@ BRI: 0987654321 a.n. Seblak Juara",
           const statusColor = o.status === "Selesai" ? "bg-emerald-100 text-emerald-700" :
                               o.status === "Sedang Dimasak" ? "bg-amber-100 text-amber-800" :
                               "bg-red-100 text-red-700";
-          const isPaid = o.statusBayar === "Sudah Bayar";
           return `
             <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-extrabold text-slate-700">${o.orderId}</span>
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isPaid ? 'bg-emerald-600 text-white' : 'bg-amber-200 text-amber-900'}">
-                    ${isPaid ? '✓ Sudah Bayar' : 'Belum Bayar'}
-                  </span>
-                  <span class="px-3 py-0.5 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
-                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
               </div>
-              <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.noHp || '-'}) • <b>${o.meja}</b></p>
-              <p class="text-xs text-emerald-700 font-semibold">Metode Bayar: ${o.metodeBayar}</p>
-              <ul class="text-xs text-slate-700 list-disc pl-4 space-y-0.5">
-                ${o.items.map(i => `<li>${i.nama} x${i.qty} ${i.note ? `<span class="text-orange-600 italic">(${i.note})</span>` : ''}</li>`).join("")}
+              <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • ${o.metodeBayar}</p>
+              <ul class="text-xs text-slate-700 list-disc pl-4">
+                ${o.items.map(i => `<li>${i.nama} x${i.qty}</li>`).join("")}
               </ul>
               <p class="text-xs italic text-orange-700">Catatan: ${o.catatan}</p>
               <div class="pt-1 border-t flex justify-between font-bold text-sm">
@@ -1201,10 +877,11 @@ BRI: 0987654321 a.n. Seblak Juara",
           `;
         }).join("");
       }
+      document.getElementById("orderTrackerModal").classList.remove("hidden");
     }
 
     // =========================================================================
-    // LOGIKA KASIR (REAL-TIME NOTIFIKASI, DASHBOARD PENDAPATAN FIXED, KONFIRMASI BAYAR)
+    // LOGIKA KASIR (VOICE NOTIFIKASI, FILTER PENDAPATAN, STATUS, STOK, STRUK)
     // =========================================================================
     function triggerVoiceNotification() {
       if (!("speechSynthesis" in window)) return;
@@ -1212,7 +889,7 @@ BRI: 0987654321 a.n. Seblak Juara",
       const text = appState.settings.notif_voice_text || "Pesanan masuk diterima";
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "id-ID";
-      utterance.rate = 0.98;
+      utterance.rate = 0.95;
       utterance.pitch = 1.1;
       window.speechSynthesis.speak(utterance);
     }
@@ -1236,7 +913,7 @@ BRI: 0987654321 a.n. Seblak Juara",
 
     function setRevenueFilter(type) {
       appState.revenueFilter = type;
-      ["harian", "bulanan", "tahunan", "semua"].forEach(t => {
+      ["harian", "bulanan", "tahunan"].forEach(t => {
         const btn = document.getElementById(`rev-btn-${t}`);
         btn.className = t === type
           ? "rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#FF2E00]"
@@ -1246,44 +923,36 @@ BRI: 0987654321 a.n. Seblak Juara",
     }
 
     function renderKasirDashboard() {
-      const pickedDate = document.getElementById("revDatePicker").value || getLocalTodayStr();
+      const pickedDate = document.getElementById("revDatePicker").value || new Date().toISOString().split("T")[0];
       const filterType = appState.revenueFilter;
 
       const filteredOrders = appState.orders.filter(o => {
-        if (filterType === "semua") return true;
-        const orderDate = normalizeDateKey(o.tanggal || o.timestamp);
-        if (!orderDate) return false;
-        if (filterType === "harian") return orderDate === pickedDate;
-        if (filterType === "bulanan") return orderDate.slice(0, 7) === pickedDate.slice(0, 7);
-        if (filterType === "tahunan") return orderDate.slice(0, 4) === pickedDate.slice(0, 4);
+        if (!o.tanggal) return false;
+        if (filterType === "harian") return o.tanggal === pickedDate;
+        if (filterType === "bulanan") return o.tanggal.slice(0, 7) === pickedDate.slice(0, 7);
+        if (filterType === "tahunan") return o.tanggal.slice(0, 4) === pickedDate.slice(0, 4);
         return true;
       });
 
       const validOrders = filteredOrders.filter(o => o.status !== "Dibatalkan");
       const totalRev = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const paidOrders = validOrders.filter(o => o.statusBayar === "Sudah Bayar");
-      const paidRev = paidOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
       const pendingCount = appState.orders.filter(o => o.status === "Menunggu Konfirmasi" || o.status === "Sedang Dimasak").length;
 
       document.getElementById("revPeriodLabel").textContent =
         filterType === "harian" ? pickedDate :
         filterType === "bulanan" ? `Bulan ${pickedDate.slice(0, 7)}` :
-        filterType === "tahunan" ? `Tahun ${pickedDate.slice(0, 4)}` :
-        "Semua Waktu";
+        `Tahun ${pickedDate.slice(0, 4)}`;
       document.getElementById("statTotalRevenue").textContent = formatRupiah(totalRev);
-      document.getElementById("statPaidBreakdown").textContent = `Sudah Dibayar: ${formatRupiah(paidRev)}`;
       document.getElementById("statTotalOrders").textContent = `${validOrders.length} Pesanan`;
-      document.getElementById("statPaidCount").textContent = `${paidOrders.length} / ${validOrders.length} Lunas`;
       document.getElementById("statPendingOrders").textContent = `${pendingCount} Antrean`;
 
+      // Render Daftar Pesanan Masuk
       const orderContainer = document.getElementById("kasirOrdersList");
       if (appState.orders.length === 0) {
         orderContainer.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slate-400">Belum ada pesanan masuk.</div>`;
       } else {
         orderContainer.innerHTML = appState.orders.map(o => {
           const isNew = o.status === "Menunggu Konfirmasi";
-          const isPaid = o.statusBayar === "Sudah Bayar";
-          const cleanWa = String(o.noHp || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
           return `
             <div class="bg-white rounded-3xl p-5 shadow-md border-2 ${isNew ? 'border-[#FF2E00] notif-pulse' : 'border-slate-100'} space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
@@ -1291,40 +960,24 @@ BRI: 0987654321 a.n. Seblak Juara",
                   <span class="font-mono text-xs font-extrabold bg-orange-100 text-[#FF2E00] px-2.5 py-1 rounded-lg">${o.orderId}</span>
                   <span class="text-xs text-slate-400 ml-2">${o.timestamp}</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
-                    isPaid ? 'bg-emerald-600 text-white' : 'bg-amber-200 text-amber-900'
-                  }">
-                    ${isPaid ? '✓ SUDAH BAYAR' : '⏳ BELUM BAYAR'}
-                  </span>
-                  <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
-                    o.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' :
-                    o.status === 'Sedang Dimasak' ? 'bg-amber-100 text-amber-800' :
-                    o.status === 'Dibatalkan' ? 'bg-slate-200 text-slate-600' :
-                    'bg-red-600 text-white'
-                  }">${o.status}</span>
-                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+                  o.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' :
+                  o.status === 'Sedang Dimasak' ? 'bg-amber-100 text-amber-800' :
+                  o.status === 'Dibatalkan' ? 'bg-slate-200 text-slate-600' :
+                  'bg-red-600 text-white'
+                }">${o.status}</span>
               </div>
 
-              <div class="flex flex-wrap justify-between gap-2 text-sm">
-                <div>
-                  <p><b>Pelanggan:</b> ${o.pelanggan} (<span class="text-orange-600 font-bold">${o.meja}</span>)</p>
-                  <p class="text-xs text-slate-600 mt-0.5">
-                    <b>No. HP:</b> ${o.noHp || '-'}
-                    ${cleanWa ? `<a href="https://wa.me/${cleanWa}" target="_blank" class="ml-2 inline-flex items-center gap-1 text-emerald-600 font-bold hover:underline"><i class="fa-brands fa-whatsapp"></i> Chat WA</a>` : ''}
-                  </p>
-                </div>
-                <p><b>Metode:</b> <span class="font-semibold text-slate-800">${o.metodeBayar}</span></p>
+              <div class="flex flex-wrap justify-between text-sm">
+                <p><b>Pelanggan:</b> ${o.pelanggan} (<span class="text-orange-600 font-bold">${o.meja}</span>)</p>
+                <p><b>Bayar:</b> <span class="font-semibold text-emerald-700">${o.metodeBayar}</span></p>
               </div>
 
-              <div class="bg-orange-50/60 p-3 rounded-2xl space-y-1.5">
+              <div class="bg-orange-50/60 p-3 rounded-2xl space-y-1">
                 ${o.items.map(i => `
-                  <div class="text-xs">
-                    <div class="flex justify-between font-semibold">
-                      <span>${i.nama} <b class="text-[#FF2E00]">x${i.qty}</b></span>
-                      <span>${formatRupiah(i.harga * i.qty)}</span>
-                    </div>
-                    ${i.note ? `<p class="text-[11px] text-orange-700 italic pl-2">↳ Catatan: ${i.note}</p>` : ''}
+                  <div class="flex justify-between text-xs font-semibold">
+                    <span>${i.nama} <b class="text-[#FF2E00]">x${i.qty}</b></span>
+                    <span>${formatRupiah(i.harga * i.qty)}</span>
                   </div>
                 `).join("")}
                 <div class="border-t border-orange-200 pt-1.5 mt-1.5 flex justify-between text-sm font-extrabold">
@@ -1334,21 +987,11 @@ BRI: 0987654321 a.n. Seblak Juara",
               </div>
 
               <p class="text-xs bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-xl text-slate-700">
-                <b>Ringkasan Catatan:</b> ${o.catatan}
+                <b>Catatan:</b> ${o.catatan}
               </p>
 
-              <!-- TOMBOL AKSI KASIR: KONFIRMASI SUDAH BAYAR, STATUS MASAK/SELESAI, CETAK STRUK -->
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex flex-wrap gap-1.5">
-                  ${!isPaid ? `
-                    <button onclick="confirmOrderPaid('${o.orderId}', 'Sudah Bayar')" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5">
-                      <i class="fa-solid fa-circle-check"></i> Konfirmasi Sudah Bayar
-                    </button>
-                  ` : `
-                    <button onclick="confirmOrderPaid('${o.orderId}', 'Belum Bayar')" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1">
-                      <i class="fa-solid fa-check-double"></i> Lunas (Batal Lunas)
-                    </button>
-                  `}
                   <button onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Proses / Masak</button>
                   <button onclick="changeOrderStatus('${o.orderId}', 'Selesai')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Selesai</button>
                   <button onclick="changeOrderStatus('${o.orderId}', 'Dibatalkan')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Batal</button>
@@ -1362,6 +1005,7 @@ BRI: 0987654321 a.n. Seblak Juara",
         }).join("");
       }
 
+      // Render Kontrol Stok Menu (Tersedia / Habis)
       const stockContainer = document.getElementById("kasirStockList");
       stockContainer.innerHTML = appState.menus.map(m => `
         <div class="flex items-center justify-between p-2.5 rounded-2xl border border-slate-100 bg-slate-50">
@@ -1376,18 +1020,6 @@ BRI: 0987654321 a.n. Seblak Juara",
           </button>
         </div>
       `).join("");
-    }
-
-    async function confirmOrderPaid(orderId, statusBayar) {
-      const order = appState.orders.find(o => o.orderId === orderId);
-      if (order) order.statusBayar = statusBayar;
-      renderKasirDashboard();
-
-      if (GAS_URL) {
-        await apiCall("updatePaymentStatus", { orderId, statusBayar });
-      } else {
-        localStorage.setItem("seblak_demo_orders", JSON.stringify(appState.orders));
-      }
     }
 
     async function changeOrderStatus(orderId, status) {
@@ -1426,14 +1058,12 @@ BRI: 0987654321 a.n. Seblak Juara",
           <p>No: ${o.orderId}</p>
           <p>Tgl: ${o.timestamp}</p>
           <p>Plg: ${o.pelanggan} (${o.meja})</p>
-          <p>HP : ${o.noHp || '-'}</p>
-          <p>Byr: ${o.metodeBayar} [${o.statusBayar || 'Belum Bayar'}]</p>
+          <p>Byr: ${o.metodeBayar}</p>
         </div>
         <div class="py-1 border-b border-dashed border-slate-400 space-y-1">
           ${o.items.map(i => `
             <div>
               <p class="font-bold">${i.nama}</p>
-              ${i.note ? `<p class="text-[10px] italic">  * ${i.note}</p>` : ''}
               <div class="flex justify-between">
                 <span>${i.qty} x ${Number(i.harga).toLocaleString('id-ID')}</span>
                 <span>${(i.qty * i.harga).toLocaleString('id-ID')}</span>
@@ -1455,7 +1085,7 @@ BRI: 0987654321 a.n. Seblak Juara",
     }
 
     // =========================================================================
-    // LOGIKA ADMIN
+    // LOGIKA ADMIN (CUSTOM BRANDING, PASSWORD, VOICE, CRUD MENU & SMART HD CROPPER)
     // =========================================================================
     function renderAdminPanel() {
       const s = appState.settings;
@@ -1464,24 +1094,10 @@ BRI: 0987654321 a.n. Seblak Juara",
       document.getElementById("admStoreAddress").value = s.store_address || "";
       document.getElementById("admStorePhone").value = s.store_phone || "";
       document.getElementById("admLogoPreview").src = s.store_logo || "";
-      document.getElementById("admPaymentMethods").value = s.payment_methods || "";
-      document.getElementById("admBankInfo").value = s.bank_info || "";
-      document.getElementById("admEwalletInfo").value = s.ewallet_info || "";
-      document.getElementById("admTableOptions").value = s.table_options || "";
       document.getElementById("admNotifVoice").value = s.notif_voice_text || "Pesanan masuk diterima";
+      document.getElementById("admPaymentMethods").value = s.payment_methods || "";
       document.getElementById("admKasirPass").value = s.kasir_password || "kasir123";
       document.getElementById("admAdminPass").value = s.admin_password || "admin123";
-
-      const qrisImg = document.getElementById("admQrisPreview");
-      const qrisPlaceholder = document.getElementById("admQrisPlaceholder");
-      if (s.qris_image) {
-        qrisImg.src = s.qris_image;
-        qrisImg.classList.remove("hidden");
-        qrisPlaceholder.classList.add("hidden");
-      } else {
-        qrisImg.classList.add("hidden");
-        qrisPlaceholder.classList.remove("hidden");
-      }
 
       const grid = document.getElementById("adminMenuGrid");
       grid.innerHTML = appState.menus.map(m => `
@@ -1508,11 +1124,6 @@ BRI: 0987654321 a.n. Seblak Juara",
       `).join("");
     }
 
-    function clearQrisImage() {
-      appState.settings.qris_image = "";
-      renderAdminPanel();
-    }
-
     function previewAdminVoice() {
       const text = document.getElementById("admNotifVoice").value || "Pesanan masuk diterima";
       const u = new SpeechSynthesisUtterance(text);
@@ -1520,6 +1131,11 @@ BRI: 0987654321 a.n. Seblak Juara",
       window.speechSynthesis.speak(u);
     }
 
+    /**
+     * SMART IMAGE PROCESSOR (HTML5 Canvas)
+     * Memotong gambar secara center-crop ke rasio presisi (4:3 untuk menu, 1:1 untuk logo)
+     * dengan resolusi tinggi (1200x900px) & kualitas 0.92 sehingga tidak pecah dan pas bingkai.
+     */
     function handleImageUpload(event, targetType) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1529,38 +1145,16 @@ BRI: 0987654321 a.n. Seblak Juara",
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
+          const targetW = targetType === "logo" ? 500 : 1200;
+          const targetH = targetType === "logo" ? 500 : 900; // Rasio 4:3 presisi
+          canvas.width = targetW;
+          canvas.height = targetH;
+
           const ctx = canvas.getContext("2d");
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
 
-          if (targetType === "qris") {
-            const maxDim = 900;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-
-            const qrisBase64 = canvas.toDataURL("image/jpeg", 0.95);
-            appState.settings.qris_image = qrisBase64;
-            const qrisPrev = document.getElementById("admQrisPreview");
-            qrisPrev.src = qrisBase64;
-            qrisPrev.classList.remove("hidden");
-            document.getElementById("admQrisPlaceholder").classList.add("hidden");
-            return;
-          }
-
-          const targetW = targetType === "logo" ? 500 : 1200;
-          const targetH = targetType === "logo" ? 500 : 900;
-          canvas.width = targetW;
-          canvas.height = targetH;
-
+          // Center-crop calculation
           const srcRatio = img.width / img.height;
           const dstRatio = targetW / targetH;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
@@ -1600,12 +1194,8 @@ BRI: 0987654321 a.n. Seblak Juara",
         store_address: document.getElementById("admStoreAddress").value.trim(),
         store_phone: document.getElementById("admStorePhone").value.trim(),
         store_logo: appState.settings.store_logo,
-        payment_methods: document.getElementById("admPaymentMethods").value.trim(),
-        bank_info: document.getElementById("admBankInfo").value.trim(),
-        ewallet_info: document.getElementById("admEwalletInfo").value.trim(),
-        qris_image: appState.settings.qris_image || "",
-        table_options: document.getElementById("admTableOptions").value.trim(),
         notif_voice_text: document.getElementById("admNotifVoice").value.trim() || "Pesanan masuk diterima",
+        payment_methods: document.getElementById("admPaymentMethods").value.trim(),
         kasir_password: document.getElementById("admKasirPass").value.trim(),
         admin_password: document.getElementById("admAdminPass").value.trim()
       };
