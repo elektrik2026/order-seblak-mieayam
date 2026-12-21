@@ -132,18 +132,28 @@
     <section id="view-pelanggan" class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl shadow-sm border border-orange-100">
         <div class="flex flex-wrap gap-2" id="categoryFilterBar">
-          <button onclick="filterMenuCategory('Semua')" class="cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold theme-cta text-white shadow">Semua Menu</button>
-          <button onclick="filterMenuCategory('Seblak')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🔥 Seblak</button>
-          <button onclick="filterMenuCategory('Mie Ayam')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🍜 Mie Ayam</button>
-          <button onclick="filterMenuCategory('Minuman')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🥤 Minuman</button>
+          <button type="button" data-cat="Semua" onclick="filterMenuCategory('Semua')" class="cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold theme-cta text-white shadow">Semua Menu</button>
+          <button type="button" data-cat="Seblak" onclick="filterMenuCategory('Seblak')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🔥 Seblak</button>
+          <button type="button" data-cat="Mie Ayam" onclick="filterMenuCategory('Mie Ayam')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🍜 Mie Ayam</button>
+          <button type="button" data-cat="Minuman" onclick="filterMenuCategory('Minuman')" class="cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🥤 Minuman</button>
         </div>
-        <button onclick="openOrderTrackerModal()" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-2">
-          <i class="fa-solid fa-clock-rotate-left"></i> Cek Status Pesanan Saya
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-orange-50 p-1 rounded-xl border border-orange-200">
+            <button type="button" id="btnViewTile" onclick="setCustomerMenuLayout('tile')" class="px-3 py-1.5 rounded-lg text-xs font-bold theme-cta text-white">
+              <i class="fa-solid fa-grip"></i> Tile
+            </button>
+            <button type="button" id="btnViewCard" onclick="setCustomerMenuLayout('card')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-orange-700">
+              <i class="fa-solid fa-id-card"></i> Kartu
+            </button>
+          </div>
+          <button type="button" onclick="openOrderTrackerModal()" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left"></i> Cek Status Pesanan Saya
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5" id="customerMenuGrid"></div>
+        <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3.5" id="customerMenuGrid"></div>
 
         <div class="bg-white rounded-3xl shadow-xl border-2 border-orange-200 p-5 sticky top-24 space-y-4">
           <div class="flex items-center justify-between border-b border-orange-100 pb-3">
@@ -716,6 +726,7 @@
       walkInCategory: "Semua",
       theme: loadSavedTheme(),
       selectedCategory: "Semua",
+      customerMenuLayout: localStorage.getItem("seblak_customer_layout") === "card" ? "card" : "tile",
       revenueFilter: "harian",
       authenticatedRole: null,
       pendingTargetRole: null,
@@ -854,6 +865,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       applyThemeVariables(appState.theme);
+      syncCustomerLayoutButtons();
       document.getElementById("revDatePicker").value = normalizeDateKey(new Date());
 
       if (!GAS_URL) {
@@ -915,6 +927,7 @@
     function renderAll() {
       applyThemeVariables(appState.theme);
       applyStoreBranding();
+      syncCustomerLayoutButtons();
       renderCustomerMenu();
       renderCart();
       renderKasirDashboard();
@@ -1051,29 +1064,52 @@
       activateRoleView("pelanggan");
     }
 
+    function syncCustomerLayoutButtons() {
+      const isTile = appState.customerMenuLayout === "tile";
+      const btnTile = document.getElementById("btnViewTile");
+      const btnCard = document.getElementById("btnViewCard");
+      if (btnTile) {
+        btnTile.className = isTile
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold theme-cta text-white"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold text-orange-700";
+      }
+      if (btnCard) {
+        btnCard.className = !isTile
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold theme-cta text-white"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold text-orange-700";
+      }
+    }
+
+    function setCustomerMenuLayout(mode) {
+      appState.customerMenuLayout = mode === "card" ? "card" : "tile";
+      localStorage.setItem("seblak_customer_layout", appState.customerMenuLayout);
+      syncCustomerLayoutButtons();
+      renderCustomerMenu();
+    }
+
     function filterMenuCategory(cat) {
       appState.selectedCategory = cat;
       document.querySelectorAll(".cat-btn").forEach(btn => {
-        if (btn.textContent.includes(cat) || (cat === "Semua" && btn.textContent.includes("Semua"))) {
-          btn.className = "cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold theme-cta text-white shadow";
-        } else {
-          btn.className = "cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100";
-        }
+        const isActive = btn.dataset.cat === cat;
+        btn.className = isActive
+          ? "cat-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold theme-cta text-white shadow"
+          : "cat-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100";
       });
       renderCustomerMenu();
     }
 
     function renderMenuActionControl(menu) {
+      const isTile = appState.customerMenuLayout === "tile";
       if (!menu.tersedia) {
-        return `<button disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed">Habis</button>`;
+        return `<button disabled class="${isTile ? 'w-full py-1.5' : 'px-4 py-2'} rounded-xl text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed">Habis</button>`;
       }
       const cartItem = appState.cart.find(c => c.id === menu.id);
       const qty = cartItem ? cartItem.qty : 0;
       if (qty <= 0) {
-        return `<button type="button" onclick="addToCart('${menu.id}')" class="px-4 py-2 rounded-xl text-xs font-bold theme-cta text-white hover:shadow-lg active:scale-95 transition"><i class="fa-solid fa-plus"></i> Tambah</button>`;
+        return `<button type="button" onclick="addToCart('${menu.id}')" class="${isTile ? 'w-full py-1.5' : 'px-4 py-2'} rounded-xl text-xs font-bold theme-cta text-white hover:shadow-lg active:scale-95 transition"><i class="fa-solid fa-plus"></i> Tambah</button>`;
       }
       return `
-        <div class="inline-flex items-center gap-1 bg-orange-50 border border-orange-200 rounded-xl p-1">
+        <div class="${isTile ? 'w-full justify-between' : 'inline-flex'} flex items-center gap-1 bg-orange-50 border border-orange-200 rounded-xl p-1">
           <button type="button" onclick="updateCartQty('${menu.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-orange-200 font-extrabold theme-accent-text active:scale-90">-</button>
           <span class="w-7 text-center text-xs font-extrabold text-slate-800">${qty}</span>
           <button type="button" onclick="updateCartQty('${menu.id}', 1)" class="w-7 h-7 rounded-lg theme-cta text-white font-extrabold active:scale-90">+</button>
@@ -1089,26 +1125,31 @@
 
     function renderCustomerMenu() {
       const grid = document.getElementById("customerMenuGrid");
+      const isTile = appState.customerMenuLayout === "tile";
       const filtered = appState.selectedCategory === "Semua"
         ? appState.menus
         : appState.menus.filter(m => m.kategori === appState.selectedCategory);
 
+      grid.className = isTile
+        ? "lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3.5"
+        : "lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5";
+
       grid.innerHTML = filtered.map(m => `
-        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md border border-orange-100 flex flex-col justify-between ${!m.tersedia ? 'opacity-70 grayscale' : ''}">
+        <div class="menu-card bg-white ${isTile ? 'rounded-2xl' : 'rounded-3xl'} overflow-hidden shadow-md border border-orange-100 flex flex-col justify-between ${!m.tersedia ? 'opacity-70 grayscale' : ''}">
           <div>
             <div class="menu-img-frame">
               <img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}" loading="lazy">
-              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">${m.kategori}</span>
-              ${!m.tersedia ? `<div class="absolute inset-0 bg-black/60 flex items-center justify-center"><span class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm tracking-wider -rotate-6 border-2 border-white">HABIS</span></div>` : ''}
+              <span class="absolute ${isTile ? 'top-2 left-2 px-2 py-0.5 text-[10px]' : 'top-3 left-3 px-3 py-1 text-[11px]'} rounded-full font-extrabold bg-black/70 text-yellow-300 backdrop-blur-sm">${m.kategori}</span>
+              ${!m.tersedia ? `<div class="absolute inset-0 bg-black/60 flex items-center justify-center"><span class="px-3 py-1 rounded-xl bg-red-600 text-white font-extrabold text-xs tracking-wider -rotate-6 border-2 border-white">HABIS</span></div>` : ''}
             </div>
-            <div class="p-4 space-y-1.5">
-              <h3 class="text-lg font-bold text-slate-800 leading-snug">${m.nama}</h3>
-              <p class="text-xs text-slate-500 line-clamp-2">${m.deskripsi || ''}</p>
+            <div class="${isTile ? 'p-3 space-y-1' : 'p-4 space-y-1.5'}">
+              <h3 class="${isTile ? 'text-sm line-clamp-2' : 'text-lg'} font-bold text-slate-800 leading-snug">${m.nama}</h3>
+              ${isTile ? '' : `<p class="text-xs text-slate-500 line-clamp-2">${m.deskripsi || ''}</p>`}
             </div>
           </div>
-          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2">
-            <span class="text-lg font-extrabold theme-accent-text">${formatRupiah(m.harga)}</span>
-            <div data-menu-action="${m.id}">${renderMenuActionControl(m)}</div>
+          <div class="${isTile ? 'px-3 pb-3 pt-1 flex-col items-stretch gap-2' : 'px-4 pb-4 pt-2 flex-row items-center justify-between gap-2'} flex">
+            <span class="${isTile ? 'text-sm' : 'text-lg'} font-extrabold theme-accent-text">${formatRupiah(m.harga)}</span>
+            <div data-menu-action="${m.id}" class="${isTile ? 'flex justify-end' : ''}">${renderMenuActionControl(m)}</div>
           </div>
         </div>
       `).join("");
