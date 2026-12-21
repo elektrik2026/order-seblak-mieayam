@@ -513,6 +513,7 @@
       knownOrderIds: new Set()
     };
 
+    let orderTrackerInterval = null;
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
     function normalizeImageUrl(url) {
@@ -611,6 +612,7 @@
       renderCart();
       renderKasirDashboard();
       renderAdminPanel();
+      renderOrderTrackerList();
     }
 
     function updateCustomerPaymentUI() {
@@ -622,9 +624,19 @@
       const selectedMethod = String(paySelect?.value || "");
       const upper = selectedMethod.toUpperCase();
 
+      const isCash = upper.includes("TUNAI") || upper.includes("KASIR") || upper.includes("CASH");
       const isQris = upper.includes("QRIS");
       const isBank = upper.includes("TRANSFER") || upper.includes("BANK") || upper.includes("BCA") || upper.includes("BRI") || upper.includes("BNI") || upper.includes("MANDIRI");
       const isEwallet = upper.includes("DANA") || upper.includes("GOPAY") || upper.includes("OVO") || upper.includes("SHOPEEPAY") || upper.includes("E-WALLET") || upper.includes("EWALLET");
+
+      if (isCash) {
+        if (info) {
+          info.textContent = "";
+          info.classList.add("hidden");
+        }
+        if (qrisBox) qrisBox.classList.add("hidden");
+        return;
+      }
 
       let detailText = "";
       if (isBank) {
@@ -928,42 +940,57 @@
       localStorage.setItem("my_seblak_orders", JSON.stringify(list.slice(0, 15)));
     }
 
-    function openOrderTrackerModal() {
+    function renderOrderTrackerList() {
       const myIds = JSON.parse(localStorage.getItem("my_seblak_orders") || "[]");
       const container = document.getElementById("customerOrderStatusList");
-      const matched = appState.orders.filter(o => myIds.includes(o.orderId));
+      if (!container) return;
 
+      const matched = appState.orders.filter(o => myIds.includes(o.orderId));
       if (matched.length === 0) {
         container.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">Belum ada riwayat pesanan di perangkat ini.</p>`;
-      } else {
-        container.innerHTML = matched.map(o => {
-          const statusColor = o.status === "Selesai" ? "bg-emerald-100 text-emerald-700" :
-                              o.status === "Sedang Dimasak" ? "bg-amber-100 text-amber-800" :
-                              "bg-red-100 text-red-700";
-          const isPaid = o.statusBayar === "Sudah Bayar";
-          return `
-            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="font-mono text-xs font-extrabold text-slate-700">${o.orderId}</span>
-                <div class="flex gap-1.5">
-                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">${isPaid ? "Sudah Bayar" : "Belum Bayar"}</span>
-                  <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • HP: ${o.noHp || "-"} • ${o.metodeBayar}</p>
-              <ul class="text-xs text-slate-700 list-disc pl-4">
-                ${o.items.map(i => `<li>${i.nama} x${i.qty}</li>`).join("")}
-              </ul>
-              <p class="text-xs italic text-orange-700">Catatan: ${o.catatan}</p>
-              <div class="pt-1 border-t flex justify-between font-bold text-sm">
-                <span>Total</span>
-                <span class="text-[#FF2E00]">${formatRupiah(o.total)}</span>
+        return;
+      }
+
+      container.innerHTML = matched.map(o => {
+        const statusColor = o.status === "Selesai" ? "bg-emerald-100 text-emerald-700" :
+                            o.status === "Sedang Dimasak" ? "bg-amber-100 text-amber-800" :
+                            o.status === "Dibatalkan" ? "bg-slate-200 text-slate-600" :
+                            "bg-red-100 text-red-700";
+        const isPaid = o.statusBayar === "Sudah Bayar";
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-mono text-xs font-extrabold text-slate-700">${o.orderId}</span>
+              <div class="flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">${isPaid ? "Sudah Bayar" : "Belum Bayar"}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
               </div>
             </div>
-          `;
-        }).join("");
-      }
+            <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • HP: ${o.noHp || "-"} • ${o.metodeBayar}</p>
+            <ul class="text-xs text-slate-700 list-disc pl-4">
+              ${o.items.map(i => `<li>${i.nama} x${i.qty}</li>`).join("")}
+            </ul>
+            <p class="text-xs italic text-orange-700">Catatan: ${o.catatan}</p>
+            <div class="pt-1 border-t flex justify-between font-bold text-sm">
+              <span>Total</span>
+              <span class="text-[#FF2E00]">${formatRupiah(o.total)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openOrderTrackerModal() {
+      renderOrderTrackerList();
       document.getElementById("orderTrackerModal").classList.remove("hidden");
+
+      clearInterval(orderTrackerInterval);
+      if (GAS_URL) {
+        fetchAllData(false);
+        orderTrackerInterval = setInterval(() => {
+          fetchAllData(false);
+        }, 3000);
+      }
     }
 
     function triggerVoiceNotification() {
@@ -1167,6 +1194,7 @@
       const order = appState.orders.find(o => o.orderId === orderId);
       if (order) order.statusBayar = statusBayar;
       renderKasirDashboard();
+      renderOrderTrackerList();
 
       if (GAS_URL) {
         await apiCall("updatePaymentStatus", { orderId, statusBayar });
@@ -1441,6 +1469,10 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.add("hidden");
+      if (id === "orderTrackerModal") {
+        clearInterval(orderTrackerInterval);
+        orderTrackerInterval = null;
+      }
     }
 
     function openConfigModal() {
