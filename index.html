@@ -168,9 +168,9 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran *</label>
-              <select id="custPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500"></select>
-              <div id="customerPaymentInfo" class="mt-2 text-xs text-slate-600 whitespace-pre-line"></div>
-              <img id="customerQrisImage" class="hidden mt-2 max-h-40 mx-auto rounded-xl border p-2 bg-white" alt="QRIS pembayaran">
+              <select id="custPayment" onchange="updateCustomerPaymentUI()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500"></select>
+              <div id="customerPaymentInfo" class="mt-2 p-2.5 rounded-xl bg-orange-50/70 border border-orange-100 text-xs text-slate-700 whitespace-pre-line hidden"></div>
+              <img id="customerQrisImage" class="hidden mt-2 max-h-44 mx-auto rounded-xl border p-2 bg-white" alt="QRIS pembayaran">
             </div>
 
             <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-2xl flex items-center justify-between border border-orange-200">
@@ -241,11 +241,22 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-4">
-          <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-bell text-[#FF2E00]"></i> Daftar Pesanan Masuk
-          </h3>
-          <div id="kasirOrdersList" class="space-y-4"></div>
+        <div class="lg:col-span-2 space-y-6">
+          <div class="space-y-3">
+            <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-bell text-[#FF2E00]"></i> Pesanan Masuk / Aktif
+              <span id="kasirActiveCountLabel" class="text-xs font-extrabold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="kasirActiveOrdersList" class="space-y-4"></div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-orange-200">
+            <h3 class="text-lg font-bold text-slate-600 flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-emerald-600"></i> Riwayat Selesai / Dibatalkan
+              <span id="kasirDoneCountLabel" class="text-xs font-extrabold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="kasirDoneOrdersList" class="space-y-3"></div>
+          </div>
         </div>
 
         <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 space-y-4 h-fit">
@@ -470,6 +481,8 @@
         store_logo: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&q=80",
         notif_voice_text: "Pesanan masuk diterima",
         payment_methods: "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay",
+        payment_detail: "",
+        payment_qris: "",
         kasir_password: "kasir123",
         admin_password: "admin123"
       },
@@ -581,6 +594,25 @@
       renderAdminPanel();
     }
 
+    function updateCustomerPaymentUI() {
+      const s = appState.settings;
+      const paySelect = document.getElementById("custPayment");
+      const info = document.getElementById("customerPaymentInfo");
+      const qris = document.getElementById("customerQrisImage");
+      const selectedMethod = String(paySelect?.value || "");
+
+      if (info) {
+        const detail = String(s.payment_detail || "").trim();
+        info.textContent = detail;
+        info.classList.toggle("hidden", !detail);
+      }
+      if (qris) {
+        const isQris = selectedMethod.toUpperCase().includes("QRIS");
+        qris.src = s.payment_qris || "";
+        qris.classList.toggle("hidden", !s.payment_qris || !isQris);
+      }
+    }
+
     function applyStoreBranding() {
       const s = appState.settings;
       document.getElementById("navStoreName").textContent = s.store_name;
@@ -588,18 +620,18 @@
       if (s.store_logo) document.getElementById("navStoreLogo").src = s.store_logo;
 
       const paySelect = document.getElementById("custPayment");
+      const prevPayment = paySelect ? paySelect.value : "";
       const methods = (s.payment_methods || "Tunai (Kasir), QRIS").split(",").map(m => m.trim()).filter(Boolean);
-      paySelect.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
-      const info = document.getElementById("customerPaymentInfo");
-      if (info) info.textContent = s.payment_detail || "";
-      const qris = document.getElementById("customerQrisImage");
-      if (qris) {
-        qris.src = s.payment_qris || "";
-        qris.classList.toggle("hidden", !s.payment_qris || !String(paySelect.value).toUpperCase().includes("QRIS"));
+      const currentOptions = Array.from(paySelect.options).map(o => o.value);
+      const optionsChanged = JSON.stringify(currentOptions) !== JSON.stringify(methods);
+
+      if (optionsChanged) {
+        paySelect.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
       }
-      if (paySelect) paySelect.onchange = () => {
-        if (qris) qris.classList.toggle("hidden", !s.payment_qris || !String(paySelect.value).toUpperCase().includes("QRIS"));
-      };
+      if (prevPayment && methods.includes(prevPayment)) {
+        paySelect.value = prevPayment;
+      }
+      updateCustomerPaymentUI();
 
       const pendingCount = appState.orders.filter(o => o.status === "Menunggu Konfirmasi" || o.status === "Sedang Dimasak").length;
       const badge = document.getElementById("kasirBadgeCount");
@@ -899,6 +931,88 @@
       renderKasirDashboard();
     }
 
+    function renderKasirOrderCard(o) {
+      const isNew = o.status === "Menunggu Konfirmasi";
+      const isCooking = o.status === "Sedang Dimasak";
+      const isDone = o.status === "Selesai";
+      const isCancelled = o.status === "Dibatalkan";
+      const isClosed = isDone || isCancelled;
+
+      const disableCook = isCooking || isClosed;
+      const disableDone = isClosed;
+
+      const cardStyle = isNew
+        ? "bg-white border-2 border-[#FF2E00] notif-pulse"
+        : isCooking
+          ? "bg-amber-50/50 border-2 border-amber-400"
+          : "bg-slate-50/90 border border-slate-200 opacity-85";
+
+      const badgeStyle = isDone
+        ? "bg-emerald-100 text-emerald-700"
+        : isCooking
+          ? "bg-amber-100 text-amber-800"
+          : isCancelled
+            ? "bg-slate-200 text-slate-600"
+            : "bg-red-600 text-white";
+
+      return `
+        <div class="rounded-3xl p-5 shadow-sm ${cardStyle} space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <div>
+              <span class="font-mono text-xs font-extrabold bg-orange-100 text-[#FF2E00] px-2.5 py-1 rounded-lg">${o.orderId}</span>
+              <span class="text-xs text-slate-400 ml-2">${o.timestamp}</span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${badgeStyle}">${o.status}</span>
+          </div>
+
+          <div class="flex flex-wrap justify-between text-sm">
+            <p><b>Pelanggan:</b> ${o.pelanggan} (<span class="text-orange-600 font-bold">${o.meja}</span>) • HP: ${o.noHp || "-"}</p>
+            <p><b>Bayar:</b> <span class="font-semibold text-emerald-700">${o.metodeBayar}</span></p>
+          </div>
+
+          <div class="bg-white/80 p-3 rounded-2xl border border-orange-100 space-y-1">
+            ${o.items.map(i => `
+              <div class="flex justify-between text-xs font-semibold">
+                <span>${i.nama} <b class="text-[#FF2E00]">x${i.qty}</b></span>
+                <span>${formatRupiah(i.harga * i.qty)}</span>
+              </div>
+            `).join("")}
+            <div class="border-t border-orange-200 pt-1.5 mt-1.5 flex justify-between text-sm font-extrabold">
+              <span>TOTAL</span>
+              <span class="text-[#FF2E00]">${formatRupiah(o.total)}</span>
+            </div>
+          </div>
+
+          <p class="text-xs bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-xl text-slate-700">
+            <b>Catatan:</b> ${o.catatan}
+          </p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')"
+                ${disableCook ? "disabled" : ""}
+                class="px-3 py-1.5 rounded-xl text-xs font-bold ${disableCook ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-amber-500 hover:bg-amber-600 text-white"}"
+              >Proses / Masak</button>
+              <button
+                onclick="changeOrderStatus('${o.orderId}', 'Selesai')"
+                ${disableDone ? "disabled" : ""}
+                class="px-3 py-1.5 rounded-xl text-xs font-bold ${disableDone ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-700 text-white"}"
+              >Selesai</button>
+              <button
+                onclick="changeOrderStatus('${o.orderId}', 'Dibatalkan')"
+                ${isClosed ? "disabled" : ""}
+                class="px-3 py-1.5 rounded-xl text-xs font-bold ${isClosed ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-red-100 hover:bg-red-200 text-red-700"}"
+              >Batal</button>
+            </div>
+            <button onclick="openPrintReceipt('${o.orderId}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i> Cetak Struk
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderKasirDashboard() {
       const pickedDate = document.getElementById("revDatePicker").value || normalizeDateKey(new Date());
       const filterType = appState.revenueFilter;
@@ -924,63 +1038,21 @@
       document.getElementById("statTotalOrders").textContent = `${validOrders.length} Pesanan`;
       document.getElementById("statPendingOrders").textContent = `${pendingCount} Antrean`;
 
-      const orderContainer = document.getElementById("kasirOrdersList");
-      if (appState.orders.length === 0) {
-        orderContainer.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slate-400">Belum ada pesanan masuk.</div>`;
-      } else {
-        orderContainer.innerHTML = appState.orders.map(o => {
-          const isNew = o.status === "Menunggu Konfirmasi";
-          return `
-            <div class="bg-white rounded-3xl p-5 shadow-md border-2 ${isNew ? 'border-[#FF2E00] notif-pulse' : 'border-slate-100'} space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-                <div>
-                  <span class="font-mono text-xs font-extrabold bg-orange-100 text-[#FF2E00] px-2.5 py-1 rounded-lg">${o.orderId}</span>
-                  <span class="text-xs text-slate-400 ml-2">${o.timestamp}</span>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
-                  o.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' :
-                  o.status === 'Sedang Dimasak' ? 'bg-amber-100 text-amber-800' :
-                  o.status === 'Dibatalkan' ? 'bg-slate-200 text-slate-600' :
-                  'bg-red-600 text-white'
-                }">${o.status}</span>
-              </div>
+      const activeOrders = appState.orders.filter(o => o.status === "Menunggu Konfirmasi" || o.status === "Sedang Dimasak");
+      const doneOrders = appState.orders.filter(o => o.status === "Selesai" || o.status === "Dibatalkan");
 
-              <div class="flex flex-wrap justify-between text-sm">
-                <p><b>Pelanggan:</b> ${o.pelanggan} (<span class="text-orange-600 font-bold">${o.meja}</span>) • HP: ${o.noHp || "-"}</p>
-                <p><b>Bayar:</b> <span class="font-semibold text-emerald-700">${o.metodeBayar}</span></p>
-              </div>
+      document.getElementById("kasirActiveCountLabel").textContent = activeOrders.length;
+      document.getElementById("kasirDoneCountLabel").textContent = doneOrders.length;
 
-              <div class="bg-orange-50/60 p-3 rounded-2xl space-y-1">
-                ${o.items.map(i => `
-                  <div class="flex justify-between text-xs font-semibold">
-                    <span>${i.nama} <b class="text-[#FF2E00]">x${i.qty}</b></span>
-                    <span>${formatRupiah(i.harga * i.qty)}</span>
-                  </div>
-                `).join("")}
-                <div class="border-t border-orange-200 pt-1.5 mt-1.5 flex justify-between text-sm font-extrabold">
-                  <span>TOTAL</span>
-                  <span class="text-[#FF2E00]">${formatRupiah(o.total)}</span>
-                </div>
-              </div>
+      const activeContainer = document.getElementById("kasirActiveOrdersList");
+      activeContainer.innerHTML = activeOrders.length === 0
+        ? `<div class="bg-white rounded-3xl p-6 text-center text-slate-400 border border-orange-100">Tidak ada pesanan aktif / antrean masak.</div>`
+        : activeOrders.map(renderKasirOrderCard).join("");
 
-              <p class="text-xs bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-xl text-slate-700">
-                <b>Catatan:</b> ${o.catatan}
-              </p>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div class="flex flex-wrap gap-1.5">
-                  <button onclick="changeOrderStatus('${o.orderId}', 'Sedang Dimasak')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Proses / Masak</button>
-                  <button onclick="changeOrderStatus('${o.orderId}', 'Selesai')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Selesai</button>
-                  <button onclick="changeOrderStatus('${o.orderId}', 'Dibatalkan')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Batal</button>
-                </div>
-                <button onclick="openPrintReceipt('${o.orderId}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-print"></i> Cetak Struk
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
+      const doneContainer = document.getElementById("kasirDoneOrdersList");
+      doneContainer.innerHTML = doneOrders.length === 0
+        ? `<div class="bg-white rounded-3xl p-6 text-center text-slate-400 border border-slate-100">Belum ada pesanan selesai atau dibatalkan.</div>`
+        : doneOrders.map(renderKasirOrderCard).join("");
 
       const stockContainer = document.getElementById("kasirStockList");
       stockContainer.innerHTML = appState.menus.map(m => `
