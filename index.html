@@ -327,7 +327,7 @@
             </label>
             <input type="text" id="admNotifVoice" placeholder="Pesanan masuk diterima" class="w-full px-3 py-2 rounded-xl border border-orange-200 text-sm font-semibold bg-white">
             <button type="button" onclick="previewAdminVoice()" class="text-xs font-bold text-orange-600 hover:underline">
-              ▶ Dengarkan Pratinjau Suara
+              ▶ Dengarkan Pratinjau Suara (Dering + Suara)
             </button>
           </div>
 
@@ -522,7 +522,18 @@
     };
 
     let orderTrackerInterval = null;
+    let audioCtx = null;
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function getAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
 
     function normalizeImageUrl(url) {
       const val = String(url || "").trim();
@@ -721,6 +732,7 @@
     async function submitLogin() {
       const role = appState.pendingTargetRole;
       const password = document.getElementById("loginPasswordInput").value;
+      getAudioContext();
 
       if (GAS_URL) {
         const res = await apiCall("verifyLogin", { role, password });
@@ -1002,8 +1014,41 @@
       }
     }
 
-    function triggerVoiceNotification() {
-      if (appState.authenticatedRole !== "kasir") return;
+    function playLoudRingtone() {
+      return new Promise((resolve) => {
+        const ctx = getAudioContext();
+        if (!ctx) return resolve();
+
+        const now = ctx.currentTime;
+        const pulses = [
+          { start: 0.00, dur: 0.14, f1: 1174.66, f2: 1567.98 },
+          { start: 0.20, dur: 0.14, f1: 1174.66, f2: 1567.98 },
+          { start: 0.42, dur: 0.36, f1: 1318.51, f2: 1760.00 }
+        ];
+
+        pulses.forEach(p => {
+          [p.f1, p.f2].forEach(freq => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + p.start);
+
+            gain.gain.setValueAtTime(0.0001, now + p.start);
+            gain.gain.exponentialRampToValueAtTime(0.45, now + p.start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + p.start + p.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + p.start);
+            osc.stop(now + p.start + p.dur + 0.02);
+          });
+        });
+
+        setTimeout(resolve, 920);
+      });
+    }
+
+    function speakNotificationText() {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const text = appState.settings.notif_voice_text || "Pesanan masuk diterima";
@@ -1011,22 +1056,26 @@
       utterance.lang = "id-ID";
       utterance.rate = 0.95;
       utterance.pitch = 1.1;
+      utterance.volume = 1;
       window.speechSynthesis.speak(utterance);
     }
 
-    function testVoiceNotification() {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const text = appState.settings.notif_voice_text || "Pesanan masuk diterima";
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "id-ID";
-      window.speechSynthesis.speak(utterance);
+    async function triggerVoiceNotification() {
+      if (appState.authenticatedRole !== "kasir") return;
+      await playLoudRingtone();
+      speakNotificationText();
+    }
+
+    async function testVoiceNotification() {
+      await playLoudRingtone();
+      speakNotificationText();
     }
 
     function toggleAudioMonitor() {
       appState.audioEnabled = !appState.audioEnabled;
       const btn = document.getElementById("btnAudioToggle");
       if (appState.audioEnabled) {
+        getAudioContext();
         btn.className = "px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow flex items-center gap-2";
         btn.innerHTML = `<i class="fa-solid fa-volume-high"></i> Suara Notifikasi: AKTIF`;
         triggerVoiceNotification();
@@ -1315,11 +1364,10 @@
       `).join("");
     }
 
-    function previewAdminVoice() {
-      const text = document.getElementById("admNotifVoice").value || "Pesanan masuk diterima";
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "id-ID";
-      window.speechSynthesis.speak(u);
+    async function previewAdminVoice() {
+      appState.settings.notif_voice_text = document.getElementById("admNotifVoice").value || "Pesanan masuk diterima";
+      await playLoudRingtone();
+      speakNotificationText();
     }
 
     function handleImageUpload(event, targetType) {
