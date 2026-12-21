@@ -167,6 +167,10 @@
                 <input type="text" id="custTable" placeholder="Meja 05 / Bungkus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500">
               </div>
             </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. HP Pelanggan *</label>
+              <input type="tel" id="custPhone" placeholder="08xxxxxxxxxx" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500">
+            </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Tambahan (Level Pedas / Topping)</label>
@@ -178,6 +182,8 @@
               <select id="custPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50 focus:outline-none focus:border-orange-500">
                 <!-- Diisi dinamis dari Settings -->
               </select>
+              <div id="customerPaymentInfo" class="mt-2 text-xs text-slate-600 whitespace-pre-line"></div>
+              <img id="customerQrisImage" class="hidden mt-2 max-h-40 mx-auto rounded-xl border p-2 bg-white" alt="QRIS pembayaran">
             </div>
 
             <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-2xl flex items-center justify-between border border-orange-200">
@@ -334,6 +340,15 @@
             <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran (Pisahkan dengan koma)</label>
             <input type="text" id="admPaymentMethods" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
           </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Detail Rekening / E-Wallet (contoh: BCA 123... a.n. Toko; DANA 08...)</label>
+            <textarea id="admPaymentDetail" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Upload QRIS (PNG/JPG)</label>
+            <input type="file" accept="image/*" onchange="handleImageUpload(event, 'qris')" class="w-full text-sm">
+            <img id="admQrisPreview" class="mt-2 max-h-36 rounded-xl border border-slate-200 object-contain" alt="QRIS preview">
+          </div>
 
           <div class="grid grid-cols-2 gap-2 pt-2 border-t">
             <div>
@@ -358,7 +373,7 @@
               <i class="fa-solid fa-utensils text-[#FF2E00]"></i> Manajemen Katalog Menu
             </h3>
             <button onclick="openMenuFormModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-plus"></i> Tambah Menu Baru
+              <i class="fa-solid fa-plus"></i> ${((appState.cart.find(c => c.id === m.id) || {}).qty || 0) || "Tambah"} Menu Baru
             </button>
           </div>
 
@@ -616,6 +631,16 @@
       const paySelect = document.getElementById("custPayment");
       const methods = (s.payment_methods || "Tunai (Kasir), QRIS").split(",").map(m => m.trim()).filter(Boolean);
       paySelect.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
+      const info = document.getElementById("customerPaymentInfo");
+      if (info) info.textContent = s.payment_detail || "";
+      const qris = document.getElementById("customerQrisImage");
+      if (qris) {
+        qris.src = s.payment_qris || "";
+        qris.classList.toggle("hidden", !s.payment_qris || !String(paySelect.value).toUpperCase().includes("QRIS"));
+      }
+      if (paySelect) paySelect.onchange = () => {
+        if (qris) qris.classList.toggle("hidden", !s.payment_qris || !String(paySelect.value).toUpperCase().includes("QRIS"));
+      };
 
       const pendingCount = appState.orders.filter(o => o.status === "Menunggu Konfirmasi" || o.status === "Sedang Dimasak").length;
       const badge = document.getElementById("kasirBadgeCount");
@@ -734,7 +759,7 @@
           <div class="px-4 pb-4 pt-2 flex items-center justify-between">
             <span class="text-lg font-extrabold text-[#FF2E00]">${formatRupiah(m.harga)}</span>
             <button onclick="addToCart('${m.id}')" ${!m.tersedia ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold ${m.tersedia ? 'bg-gradient-to-r from-[#FF2E00] to-[#FF7A00] text-white hover:shadow-lg active:scale-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} transition">
-              <i class="fa-solid fa-plus"></i> Tambah
+              <i class="fa-solid fa-plus"></i> ${((appState.cart.find(c => c.id === m.id) || {}).qty || 0) || "Tambah"}
             </button>
           </div>
         </div>
@@ -793,7 +818,7 @@
       if (appState.cart.length === 0) return alert("Keranjang masih kosong!");
       const pelanggan = document.getElementById("custName").value.trim();
       const meja = document.getElementById("custTable").value.trim();
-      if (!pelanggan || !meja) return alert("Harap isi Nama Pemesan dan Nomor Meja / Bungkus!");
+      const noHp = document.getElementById("custPhone").value.trim();\n      if (!pelanggan || !meja || !noHp) return alert("Harap isi Nama, Nomor Meja / Bungkus, dan No. HP!");
 
       const btn = document.getElementById("btnSubmitOrder");
       btn.disabled = true;
@@ -864,7 +889,7 @@
                 <span class="font-mono text-xs font-extrabold text-slate-700">${o.orderId}</span>
                 <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusColor}">${o.status}</span>
               </div>
-              <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • ${o.metodeBayar}</p>
+              <p class="text-xs text-slate-600"><b>${o.pelanggan}</b> (${o.meja}) • HP: ${o.noHp || "-"} • ${o.metodeBayar}</p>
               <ul class="text-xs text-slate-700 list-disc pl-4">
                 ${o.items.map(i => `<li>${i.nama} x${i.qty}</li>`).join("")}
               </ul>
@@ -1095,7 +1120,7 @@
       document.getElementById("admStorePhone").value = s.store_phone || "";
       document.getElementById("admLogoPreview").src = s.store_logo || "";
       document.getElementById("admNotifVoice").value = s.notif_voice_text || "Pesanan masuk diterima";
-      document.getElementById("admPaymentMethods").value = s.payment_methods || "";
+      document.getElementById("admPaymentMethods").value = s.payment_methods || "";\n      document.getElementById("admPaymentDetail").value = s.payment_detail || "";\n      document.getElementById("admQrisPreview").src = s.payment_qris || "";
       document.getElementById("admKasirPass").value = s.kasir_password || "kasir123";
       document.getElementById("admAdminPass").value = s.admin_password || "admin123";
 
@@ -1173,6 +1198,9 @@
           if (targetType === "logo") {
             document.getElementById("admLogoPreview").src = hdBase64;
             appState.settings.store_logo = hdBase64;
+          } else if (targetType === "qris") {
+            document.getElementById("admQrisPreview").src = hdBase64;
+            appState.settings.payment_qris = hdBase64;
           } else {
             document.getElementById("menuImgPreview").src = hdBase64;
             document.getElementById("menuImgUrlInput").value = hdBase64;
@@ -1195,7 +1223,7 @@
         store_phone: document.getElementById("admStorePhone").value.trim(),
         store_logo: appState.settings.store_logo,
         notif_voice_text: document.getElementById("admNotifVoice").value.trim() || "Pesanan masuk diterima",
-        payment_methods: document.getElementById("admPaymentMethods").value.trim(),
+        payment_methods: document.getElementById("admPaymentMethods").value.trim(),\n        payment_detail: document.getElementById("admPaymentDetail").value.trim(),\n        payment_qris: appState.settings.payment_qris || "",
         kasir_password: document.getElementById("admKasirPass").value.trim(),
         admin_password: document.getElementById("admAdminPass").value.trim()
       };
