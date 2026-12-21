@@ -216,10 +216,10 @@
           <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span> Dashboard Kasir & Dapur
           </h2>
-          <p class="text-xs text-slate-500">Auto-refresh pesanan setiap 10 detik. Gunakan tombol Manual (Walk-in) untuk input pesanan langsung di kasir.</p>
+          <p class="text-xs text-slate-500">Auto-refresh pesanan setiap 10 detik. Gunakan tombol Manual (Walk-in) untuk membuka halaman tile menu kasir.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openWalkInModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold theme-cta text-white shadow flex items-center gap-2">
+          <button onclick="openWalkInView()" class="px-4 py-2.5 rounded-xl text-xs font-bold theme-cta text-white shadow flex items-center gap-2">
             <i class="fa-solid fa-user-plus"></i> Manual (Walk-in)
           </button>
           <button onclick="toggleAudioMonitor()" id="btnAudioToggle" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow flex items-center gap-2">
@@ -290,6 +290,112 @@
             <i class="fa-solid fa-toggle-on text-emerald-500"></i> Atur Stok Menu (Tersedia / Habis)
           </h3>
           <div id="kasirStockList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B. VIEW FULL PAGE MANUAL WALK-IN (GRID / TILE MENU) -->
+    <section id="view-walkin" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold theme-accent-text flex items-center gap-2">
+            <i class="fa-solid fa-grip"></i> Input Pesanan Manual (Walk-in)
+          </h2>
+          <p class="text-xs text-slate-500">Pilih menu langsung dari tampilan grid/tile di bawah, lalu selesaikan di panel kanan.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="resetWalkInCart()" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-100 text-orange-700 hover:bg-orange-200">
+            <i class="fa-solid fa-eraser"></i> Kosongkan
+          </button>
+          <button onclick="closeWalkInView()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Kasir
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Kategori + Search -->
+      <div class="bg-white p-3 rounded-2xl shadow-sm border border-orange-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" id="walkInCategoryBar">
+          <button onclick="filterWalkInCategory('Semua')" class="walkin-cat-btn px-4 py-2 rounded-xl text-xs font-bold theme-cta text-white shadow">Semua</button>
+          <button onclick="filterWalkInCategory('Seblak')" class="walkin-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🔥 Seblak</button>
+          <button onclick="filterWalkInCategory('Mie Ayam')" class="walkin-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🍜 Mie Ayam</button>
+          <button onclick="filterWalkInCategory('Minuman')" class="walkin-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 hover:bg-orange-100">🥤 Minuman</button>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="walkInSearch" oninput="renderWalkInGrid()" placeholder="Cari menu cepat..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-orange-500">
+        </div>
+      </div>
+
+      <!-- Layout 2 Kolom: Tile Grid Kiri + Panel Order Kanan -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4" id="walkInMenuGrid"></div>
+
+        <div class="bg-white rounded-3xl shadow-xl border-2 border-orange-200 p-5 sticky top-24 space-y-4">
+          <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+            <h3 class="text-lg font-bold theme-accent-text flex items-center gap-2">
+              <i class="fa-solid fa-receipt"></i> Ringkasan Walk-in
+            </h3>
+            <span id="walkInCountBadge" class="bg-orange-100 text-orange-700 text-xs font-extrabold px-2.5 py-1 rounded-full">0 Item</span>
+          </div>
+
+          <div id="walkInCartItems" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            <p class="text-center text-slate-400 text-xs py-6">Klik menu di samping untuk menambahkan pesanan.</p>
+          </div>
+
+          <div class="border-t border-dashed border-orange-200 pt-3 space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pelanggan</label>
+                <input type="text" id="walkInName" value="Walk-in" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Meja / Tipe</label>
+                <select id="walkInTable" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-orange-50/50">
+                  <option value="Walk-in (Kasir)">Walk-in (Kasir)</option>
+                  <option value="Meja 01">Meja 01</option>
+                  <option value="Meja 02">Meja 02</option>
+                  <option value="Meja 03">Meja 03</option>
+                  <option value="Meja 04">Meja 04</option>
+                  <option value="Meja 05">Meja 05</option>
+                  <option value="Take away (bawa pulang)">Take away (bawa pulang)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">No. HP (Opsional)</label>
+                <input type="tel" id="walkInPhone" value="-" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Status Bayar</label>
+                <select id="walkInPaidStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-emerald-50/50">
+                  <option value="Sudah Bayar">Sudah Bayar</option>
+                  <option value="Belum Bayar">Belum Bayar</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran</label>
+              <select id="walkInPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-orange-50/50"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan</label>
+              <textarea id="walkInNotes" rows="2" placeholder="Contoh: Level 2, kuah dipisah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+            </div>
+
+            <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-2xl flex items-center justify-between border border-orange-200">
+              <span class="text-xs font-bold text-slate-700">Total Tagihan</span>
+              <span id="walkInTotalAmount" class="text-xl font-extrabold theme-accent-text">Rp 0</span>
+            </div>
+
+            <button onclick="submitWalkInOrder()" id="btnSubmitWalkIn" class="w-full py-3 rounded-2xl theme-cta text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-circle"></i> Simpan Pesanan Walk-in
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -401,86 +507,6 @@
     </section>
 
   </main>
-
-  <!-- MODAL MANUAL WALK-IN (KASIR) -->
-  <div id="walkInModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-2 border-orange-300 space-y-4 my-8">
-      <div class="flex items-center justify-between border-b pb-3">
-        <div>
-          <h3 class="text-xl font-bold theme-accent-text flex items-center gap-2">
-            <i class="fa-solid fa-user-plus"></i> Pesanan Manual (Walk-in)
-          </h3>
-          <p class="text-xs text-slate-500">Input pesanan pelanggan yang menyebutkan menu & jumlah langsung di kasir.</p>
-        </div>
-        <button onclick="closeModal('walkInModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pelanggan</label>
-          <input type="text" id="walkInName" placeholder="Walk-in / Nama" value="Walk-in" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Meja / Tipe</label>
-          <select id="walkInTable" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50">
-            <option value="Walk-in (Kasir)">Walk-in (Kasir)</option>
-            <option value="Meja 01">Meja 01</option>
-            <option value="Meja 02">Meja 02</option>
-            <option value="Meja 03">Meja 03</option>
-            <option value="Meja 04">Meja 04</option>
-            <option value="Meja 05">Meja 05</option>
-            <option value="Take away (bawa pulang)">Take away (bawa pulang)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">No. HP (Opsional)</label>
-          <input type="tel" id="walkInPhone" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Metode Pembayaran</label>
-          <select id="walkInPayment" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-orange-50/50"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Status Pembayaran</label>
-          <select id="walkInPaidStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-emerald-50/50">
-            <option value="Sudah Bayar">Sudah Bayar</option>
-            <option value="Belum Bayar">Belum Bayar</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-slate-700">Pilih Menu & Jumlah</label>
-          <input type="text" id="walkInSearch" oninput="renderWalkInMenuList()" placeholder="Cari menu..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48">
-        </div>
-        <div id="walkInMenuList" class="max-h-60 overflow-y-auto space-y-2 pr-1 border border-orange-100 rounded-2xl p-2.5 bg-orange-50/30"></div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Catatan (Level Pedas / Request)</label>
-        <input type="text" id="walkInNotes" placeholder="Contoh: Level 2, kuah dipisah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-      </div>
-
-      <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-3.5 rounded-2xl flex items-center justify-between border border-orange-200">
-        <div>
-          <span class="text-xs font-bold text-slate-500 block">Ringkasan</span>
-          <span id="walkInSummaryText" class="text-sm font-bold text-slate-800">0 Item dipilih</span>
-        </div>
-        <span id="walkInTotalAmount" class="text-xl font-extrabold theme-accent-text">Rp 0</span>
-      </div>
-
-      <div class="flex gap-2">
-        <button onclick="closeModal('walkInModal')" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
-        <button onclick="submitWalkInOrder()" id="btnSubmitWalkIn" class="flex-1 py-3 rounded-2xl theme-cta text-white font-bold text-sm shadow-lg">
-          <i class="fa-solid fa-check-circle"></i> Simpan Pesanan Walk-in
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL CUSTOM TEMA (ADMIN) -->
   <div id="themeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -680,13 +706,14 @@
         { id: "MN-001", nama: "Seblak Komplit Spesial", kategori: "Seblak", harga: 18000, deskripsi: "Kerupuk, makaroni, sosis, bakso, ceker, telur, sayur segar kuah kencur pedas.", gambar: "https://images.unsplash.com/photo-1626804475297-41608ea09aeb?w=800&q=85", tersedia: true },
         { id: "MN-002", nama: "Seblak Tulang & Ceker Mercon", kategori: "Seblak", harga: 20000, deskripsi: "Tulang rangu empuk + ceker ayam lembut dengan kuah pedas level dewa.", gambar: "https://images.unsplash.com/photo-1555126634-323283e090fa?w=800&q=85", tersedia: true },
         { id: "MN-003", nama: "Mie Ayam Bakso Urat", kategori: "Mie Ayam", harga: 17000, deskripsi: "Mie kenyal homemade, ayam kecap manis gurih, sawi hijau, dan bakso urat.", gambar: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=85", tersedia: true },
-        { id: "MN-004", nama: "Mie Ayam Pangsit Goreng", kategori: "Mie Ayam", harga: 16000, deskripsi: "Mie ayam spesial lengkap dengan pangsit goreng renyah dan kuah kaldu terpisah.", gambar: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=850", tersedia: true },
+        { id: "MN-004", nama: "Mie Ayam Pangsit Goreng", kategori: "Mie Ayam", harga: 16000, deskripsi: "Mie ayam spesial lengkap dengan pangsit goreng renyah dan kuah kaldu terpisah.", gambar: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=800&q=85", tersedia: true },
         { id: "MN-005", nama: "Es Teh Manis Jumbo", kategori: "Minuman", harga: 5000, deskripsi: "Teh melati wangi segar dengan es batu kristal ukuran jumbo.", gambar: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&q=85", tersedia: true },
         { id: "MN-006", nama: "Es Jeruk Peras Segar", kategori: "Minuman", harga: 7000, deskripsi: "Perasan jeruk murni menyegarkan penetral rasa pedas seblak.", gambar: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=800&q=85", tersedia: true }
       ],
       orders: [],
       cart: [],
       walkInCart: {},
+      walkInCategory: "Semua",
       theme: loadSavedTheme(),
       selectedCategory: "Semua",
       revenueFilter: "harian",
@@ -893,6 +920,10 @@
       renderKasirDashboard();
       renderAdminPanel();
       renderOrderTrackerList();
+      if (!document.getElementById("view-walkin").classList.contains("hidden")) {
+        renderWalkInGrid();
+        renderWalkInCart();
+      }
     }
 
     function updateCustomerPaymentUI() {
@@ -1003,6 +1034,7 @@
     }
 
     function activateRoleView(role) {
+      document.getElementById("view-walkin").classList.add("hidden");
       ["pelanggan", "kasir", "admin"].forEach(r => {
         document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
         const btn = document.getElementById(`tab-${r}`);
@@ -1176,9 +1208,10 @@
       openOrderTrackerModal();
     }
 
-    /* MANUAL WALK-IN KASIR */
-    function openWalkInModal() {
+    /* FULL PAGE WALK-IN GRID / TILE VIEW */
+    function openWalkInView() {
       appState.walkInCart = {};
+      appState.walkInCategory = "Semua";
       document.getElementById("walkInName").value = "Walk-in";
       document.getElementById("walkInTable").value = "Walk-in (Kasir)";
       document.getElementById("walkInPhone").value = "-";
@@ -1188,31 +1221,76 @@
 
       const methods = (appState.settings.payment_methods || "Tunai (Kasir), QRIS, Transfer BCA, DANA / GoPay")
         .split(",").map(m => m.trim()).filter(Boolean);
-      const sel = document.getElementById("walkInPayment");
-      sel.innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
+      document.getElementById("walkInPayment").innerHTML = methods.map(m => `<option value="${m}">${m}</option>`).join("");
 
-      renderWalkInMenuList();
-      updateWalkInSummary();
-      document.getElementById("walkInModal").classList.remove("hidden");
+      document.getElementById("view-kasir").classList.add("hidden");
+      document.getElementById("view-walkin").classList.remove("hidden");
+      filterWalkInCategory("Semua");
+      renderWalkInCart();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderWalkInMenuList() {
-      const q = (document.getElementById("walkInSearch").value || "").toLowerCase().trim();
-      const list = document.getElementById("walkInMenuList");
-      const items = appState.menus.filter(m => m.nama.toLowerCase().includes(q) || m.kategori.toLowerCase().includes(q));
+    function closeWalkInView() {
+      document.getElementById("view-walkin").classList.add("hidden");
+      document.getElementById("view-kasir").classList.remove("hidden");
+      renderKasirDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-      list.innerHTML = items.map(m => {
+    function filterWalkInCategory(cat) {
+      appState.walkInCategory = cat;
+      document.querySelectorAll(".walkin-cat-btn").forEach(btn => {
+        if (btn.textContent.includes(cat) || (cat === "Semua" && btn.textContent.includes("Semua"))) {
+          btn.className = "walkin-cat-btn px-4 py-2 rounded-xl text-xs font-bold theme-cta text-white shadow";
+        } else {
+          btn.className = "walkin-cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 hover:bg-orange-100";
+        }
+      });
+      renderWalkInGrid();
+    }
+
+    function renderWalkInGrid() {
+      const q = (document.getElementById("walkInSearch").value || "").toLowerCase().trim();
+      const grid = document.getElementById("walkInMenuGrid");
+      const items = appState.menus.filter(m => {
+        const matchCat = appState.walkInCategory === "Semua" || m.kategori === appState.walkInCategory;
+        const matchQ = !q || m.nama.toLowerCase().includes(q) || m.kategori.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-10 text-center text-slate-400 border border-orange-100">Menu tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(m => {
         const qty = appState.walkInCart[m.id] || 0;
+        const selectedRing = qty > 0 ? "border-2 border-[#FF2E00] ring-2 ring-orange-200" : "border border-orange-100";
         return `
-          <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-orange-100 ${!m.tersedia ? 'opacity-50' : ''}">
-            <div class="pr-2">
-              <p class="text-xs font-bold text-slate-800">${m.nama} ${!m.tersedia ? '<span class="text-red-600">(Habis)</span>' : ''}</p>
-              <p class="text-[11px] font-semibold theme-accent-text">${formatRupiah(m.harga)} • ${m.kategori}</p>
+          <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between ${selectedRing} ${!m.tersedia ? 'opacity-60 grayscale' : ''}">
+            <div onclick="${m.tersedia ? `changeWalkInQty('${m.id}', 1)` : ''}" class="${m.tersedia ? 'cursor-pointer' : ''}">
+              <div class="menu-img-frame">
+                <img src="${normalizeImageUrl(m.gambar)}" alt="${m.nama}" loading="lazy">
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-black/70 text-yellow-300">${m.kategori}</span>
+                ${qty > 0 ? `<span class="absolute top-2 right-2 w-7 h-7 rounded-full theme-cta text-white text-xs font-extrabold flex items-center justify-center shadow">${qty}</span>` : ''}
+                ${!m.tersedia ? `<div class="absolute inset-0 bg-black/60 flex items-center justify-center"><span class="px-3 py-1 rounded-lg bg-red-600 text-white font-extrabold text-xs">HABIS</span></div>` : ''}
+              </div>
+              <div class="p-3">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug line-clamp-2">${m.nama}</h4>
+                <p class="text-xs sm:text-sm font-extrabold theme-accent-text mt-1">${formatRupiah(m.harga)}</p>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" ${!m.tersedia ? 'disabled' : ''} onclick="changeWalkInQty('${m.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-slate-700">-</button>
-              <span class="w-7 text-center text-xs font-extrabold">${qty}</span>
-              <button type="button" ${!m.tersedia ? 'disabled' : ''} onclick="changeWalkInQty('${m.id}', 1)" class="w-7 h-7 rounded-lg theme-cta text-white font-bold">+</button>
+            <div class="px-3 pb-3 flex items-center justify-between gap-1">
+              ${!m.tersedia
+                ? `<button disabled class="w-full py-1.5 rounded-xl bg-slate-200 text-slate-400 text-xs font-bold">Habis</button>`
+                : qty === 0
+                  ? `<button type="button" onclick="changeWalkInQty('${m.id}', 1)" class="w-full py-1.5 rounded-xl theme-cta text-white text-xs font-bold">+ Pilih</button>`
+                  : `
+                    <button type="button" onclick="changeWalkInQty('${m.id}', -1)" class="w-8 h-8 rounded-xl bg-orange-50 border border-orange-200 font-extrabold theme-accent-text">-</button>
+                    <span class="text-xs font-extrabold text-slate-800">${qty}</span>
+                    <button type="button" onclick="changeWalkInQty('${m.id}', 1)" class="w-8 h-8 rounded-xl theme-cta text-white font-extrabold">+</button>
+                  `
+              }
             </div>
           </div>
         `;
@@ -1223,22 +1301,47 @@
       const next = (appState.walkInCart[menuId] || 0) + delta;
       if (next <= 0) delete appState.walkInCart[menuId];
       else appState.walkInCart[menuId] = next;
-      renderWalkInMenuList();
-      updateWalkInSummary();
+      renderWalkInGrid();
+      renderWalkInCart();
     }
 
-    function updateWalkInSummary() {
-      let count = 0;
-      let total = 0;
-      Object.entries(appState.walkInCart).forEach(([id, qty]) => {
+    function resetWalkInCart() {
+      appState.walkInCart = {};
+      renderWalkInGrid();
+      renderWalkInCart();
+    }
+
+    function renderWalkInCart() {
+      const container = document.getElementById("walkInCartItems");
+      const entries = Object.entries(appState.walkInCart).map(([id, qty]) => {
         const menu = appState.menus.find(m => m.id === id);
-        if (menu) {
-          count += qty;
-          total += menu.harga * qty;
-        }
-      });
-      document.getElementById("walkInSummaryText").textContent = `${count} Item dipilih`;
-      document.getElementById("walkInTotalAmount").textContent = formatRupiah(total);
+        return menu ? { ...menu, qty } : null;
+      }).filter(Boolean);
+
+      const totalQty = entries.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = entries.reduce((s, i) => s + (i.harga * i.qty), 0);
+
+      document.getElementById("walkInCountBadge").textContent = `${totalQty} Item`;
+      document.getElementById("walkInTotalAmount").textContent = formatRupiah(totalAmt);
+
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-xs py-6">Klik menu di samping untuk menambahkan pesanan.</p>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(i => `
+        <div class="flex items-center justify-between bg-orange-50/70 p-2 rounded-xl border border-orange-100">
+          <div class="pr-2 min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${i.nama}</p>
+            <p class="text-[11px] font-semibold theme-accent-text">${formatRupiah(i.harga * i.qty)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="changeWalkInQty('${i.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-orange-200 font-bold text-xs theme-accent-text">-</button>
+            <span class="w-5 text-center text-xs font-extrabold">${i.qty}</span>
+            <button onclick="changeWalkInQty('${i.id}', 1)" class="w-6 h-6 rounded-lg theme-cta text-white font-bold text-xs">+</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     async function submitWalkInOrder() {
@@ -1287,7 +1390,7 @@
 
       btn.disabled = false;
       btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> Simpan Pesanan Walk-in`;
-      closeModal("walkInModal");
+      closeWalkInView();
     }
 
     function saveMyOrderHistory(orderId) {
