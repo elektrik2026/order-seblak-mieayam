@@ -373,7 +373,7 @@
               <i class="fa-solid fa-utensils text-[#FF2E00]"></i> Manajemen Katalog Menu
             </h3>
             <button onclick="openMenuFormModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-plus"></i> ${((appState.cart.find(c => c.id === m.id) || {}).qty || 0) || "Tambah"} Menu Baru
+              <i class="fa-solid fa-plus"></i> Tambah Menu Baru
             </button>
           </div>
 
@@ -508,14 +508,10 @@
 
   <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
-    // =========================================================================
-    // KONFIGURASI URL APPS SCRIPT (Bisa diisi langsung di sini sebelum push GitHub)
-    // =========================================================================
-    const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx9pwW09pWUSEPXvgosrBfb2aNuFh1RWoBWBebY9lzz6jq7KZAJGrUTqPgeGCk-rFc0XQ/exec"; // <-- TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI
+    const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx9pwW09pWUSEPXvgosrBfb2aNuFh1RWoBWBebY9lzz6jq7KZAJGrUTqPgeGCk-rFc0XQ/exec";
 
     let GAS_URL = localStorage.getItem("seblak_gas_url") || DEFAULT_GAS_WEBAPP_URL;
 
-    // STATE APLIKASI
     let appState = {
       settings: {
         store_name: "SEBLAK & MIE AYAM JUARA",
@@ -548,7 +544,6 @@
 
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    // INISIALISASI SAAT HALAMAN DIMUAT
     window.addEventListener("DOMContentLoaded", () => {
       const today = new Date().toISOString().split("T")[0];
       document.getElementById("revDatePicker").value = today;
@@ -561,7 +556,6 @@
         fetchAllData(false);
       }
 
-      // Polling otomatis setiap 10 detik untuk mengecek pesanan baru & update status
       setInterval(() => {
         if (GAS_URL) fetchAllData(false);
       }, 10000);
@@ -575,9 +569,6 @@
       }
     }
 
-    // =========================================================================
-    // KOMUNIKASI API GOOGLE APPS SCRIPT
-    // =========================================================================
     async function apiCall(action, payload = {}) {
       if (!GAS_URL) return null;
       const res = await fetch(GAS_URL, {
@@ -595,8 +586,7 @@
         if (data.status === "success") {
           appState.settings = { ...appState.settings, ...data.settings };
           appState.menus = data.menus;
-          
-          // Cek pesanan masuk baru untuk memicu suara notifikasi di Kasir
+
           const newOrders = data.orders || [];
           if (appState.knownOrderIds.size > 0) {
             const hasBrandNew = newOrders.some(o => !appState.knownOrderIds.has(o.orderId) && o.status === "Menunggu Konfirmasi");
@@ -652,9 +642,6 @@
       }
     }
 
-    // =========================================================================
-    // NAVIGASI ROLE & AUTENTIKASI
-    // =========================================================================
     function switchRole(role) {
       if (role === "pelanggan") {
         activateRoleView("pelanggan");
@@ -687,7 +674,6 @@
           alert(res?.message || "Password salah!");
         }
       } else {
-        // Mode Demo Lokal
         const valid = (role === "kasir" && password === appState.settings.kasir_password) ||
                       (role === "admin" && password === appState.settings.admin_password);
         if (valid) {
@@ -717,9 +703,6 @@
       activateRoleView("pelanggan");
     }
 
-    // =========================================================================
-    // LOGIKA PELANGGAN (KATALOG, KERANJANG, ORDER, TRACKER STATUS)
-    // =========================================================================
     function filterMenuCategory(cat) {
       appState.selectedCategory = cat;
       document.querySelectorAll(".cat-btn").forEach(btn => {
@@ -818,7 +801,10 @@
       if (appState.cart.length === 0) return alert("Keranjang masih kosong!");
       const pelanggan = document.getElementById("custName").value.trim();
       const meja = document.getElementById("custTable").value.trim();
-      const noHp = document.getElementById("custPhone").value.trim();\n      if (!pelanggan || !meja || !noHp) return alert("Harap isi Nama, Nomor Meja / Bungkus, dan No. HP!");
+      const noHp = document.getElementById("custPhone").value.trim();
+      if (!pelanggan || !meja || !noHp) {
+        return alert("Harap isi Nama, Nomor Meja / Bungkus, dan No. HP!");
+      }
 
       const btn = document.getElementById("btnSubmitOrder");
       btn.disabled = true;
@@ -827,6 +813,7 @@
       const payload = {
         pelanggan,
         meja,
+        noHp,
         items: [...appState.cart],
         total: appState.cart.reduce((s, c) => s + (c.harga * c.qty), 0),
         metodeBayar: document.getElementById("custPayment").value,
@@ -840,7 +827,6 @@
           await fetchAllData(false);
         }
       } else {
-        // Demo lokal
         const now = new Date();
         const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
         const newOrder = {
@@ -905,9 +891,6 @@
       document.getElementById("orderTrackerModal").classList.remove("hidden");
     }
 
-    // =========================================================================
-    // LOGIKA KASIR (VOICE NOTIFIKASI, FILTER PENDAPATAN, STATUS, STOK, STRUK)
-    // =========================================================================
     function triggerVoiceNotification() {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -971,7 +954,6 @@
       document.getElementById("statTotalOrders").textContent = `${validOrders.length} Pesanan`;
       document.getElementById("statPendingOrders").textContent = `${pendingCount} Antrean`;
 
-      // Render Daftar Pesanan Masuk
       const orderContainer = document.getElementById("kasirOrdersList");
       if (appState.orders.length === 0) {
         orderContainer.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slate-400">Belum ada pesanan masuk.</div>`;
@@ -994,7 +976,7 @@
               </div>
 
               <div class="flex flex-wrap justify-between text-sm">
-                <p><b>Pelanggan:</b> ${o.pelanggan} (<span class="text-orange-600 font-bold">${o.meja}</span>)</p>
+                <p><b>Pelanggan:</b> ${o.pelanggan} (<span class="text-orange-600 font-bold">${o.meja}</span>) • HP: ${o.noHp || "-"}</p>
                 <p><b>Bayar:</b> <span class="font-semibold text-emerald-700">${o.metodeBayar}</span></p>
               </div>
 
@@ -1030,7 +1012,6 @@
         }).join("");
       }
 
-      // Render Kontrol Stok Menu (Tersedia / Habis)
       const stockContainer = document.getElementById("kasirStockList");
       stockContainer.innerHTML = appState.menus.map(m => `
         <div class="flex items-center justify-between p-2.5 rounded-2xl border border-slate-100 bg-slate-50">
@@ -1083,6 +1064,7 @@
           <p>No: ${o.orderId}</p>
           <p>Tgl: ${o.timestamp}</p>
           <p>Plg: ${o.pelanggan} (${o.meja})</p>
+          <p>HP: ${o.noHp || '-'}</p>
           <p>Byr: ${o.metodeBayar}</p>
         </div>
         <div class="py-1 border-b border-dashed border-slate-400 space-y-1">
@@ -1109,9 +1091,6 @@
       document.getElementById("receiptModal").classList.remove("hidden");
     }
 
-    // =========================================================================
-    // LOGIKA ADMIN (CUSTOM BRANDING, PASSWORD, VOICE, CRUD MENU & SMART HD CROPPER)
-    // =========================================================================
     function renderAdminPanel() {
       const s = appState.settings;
       document.getElementById("admStoreName").value = s.store_name || "";
@@ -1120,7 +1099,9 @@
       document.getElementById("admStorePhone").value = s.store_phone || "";
       document.getElementById("admLogoPreview").src = s.store_logo || "";
       document.getElementById("admNotifVoice").value = s.notif_voice_text || "Pesanan masuk diterima";
-      document.getElementById("admPaymentMethods").value = s.payment_methods || "";\n      document.getElementById("admPaymentDetail").value = s.payment_detail || "";\n      document.getElementById("admQrisPreview").src = s.payment_qris || "";
+      document.getElementById("admPaymentMethods").value = s.payment_methods || "";
+      document.getElementById("admPaymentDetail").value = s.payment_detail || "";
+      document.getElementById("admQrisPreview").src = s.payment_qris || "";
       document.getElementById("admKasirPass").value = s.kasir_password || "kasir123";
       document.getElementById("admAdminPass").value = s.admin_password || "admin123";
 
@@ -1156,11 +1137,6 @@
       window.speechSynthesis.speak(u);
     }
 
-    /**
-     * SMART IMAGE PROCESSOR (HTML5 Canvas)
-     * Memotong gambar secara center-crop ke rasio presisi (4:3 untuk menu, 1:1 untuk logo)
-     * dengan resolusi tinggi (1200x900px) & kualitas 0.92 sehingga tidak pecah dan pas bingkai.
-     */
     function handleImageUpload(event, targetType) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1171,7 +1147,7 @@
         img.onload = function() {
           const canvas = document.createElement("canvas");
           const targetW = targetType === "logo" ? 500 : 1200;
-          const targetH = targetType === "logo" ? 500 : 900; // Rasio 4:3 presisi
+          const targetH = targetType === "logo" ? 500 : 900;
           canvas.width = targetW;
           canvas.height = targetH;
 
@@ -1179,7 +1155,6 @@
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
 
-          // Center-crop calculation
           const srcRatio = img.width / img.height;
           const dstRatio = targetW / targetH;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
@@ -1223,7 +1198,9 @@
         store_phone: document.getElementById("admStorePhone").value.trim(),
         store_logo: appState.settings.store_logo,
         notif_voice_text: document.getElementById("admNotifVoice").value.trim() || "Pesanan masuk diterima",
-        payment_methods: document.getElementById("admPaymentMethods").value.trim(),\n        payment_detail: document.getElementById("admPaymentDetail").value.trim(),\n        payment_qris: appState.settings.payment_qris || "",
+        payment_methods: document.getElementById("admPaymentMethods").value.trim(),
+        payment_detail: document.getElementById("admPaymentDetail").value.trim(),
+        payment_qris: appState.settings.payment_qris || "",
         kasir_password: document.getElementById("admKasirPass").value.trim(),
         admin_password: document.getElementById("admAdminPass").value.trim()
       };
@@ -1309,9 +1286,6 @@
       }
     }
 
-    // =========================================================================
-    // HELPER MODALS & KONFIGURASI URL APPS SCRIPT
-    // =========================================================================
     function closeModal(id) {
       document.getElementById(id).classList.add("hidden");
     }
